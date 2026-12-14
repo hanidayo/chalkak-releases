@@ -190,12 +190,26 @@ namespace Chalkak
 
             var status = new TextBlock { Text = string.IsNullOrEmpty(S.LastUpdateCheck) ? "" : "마지막 확인  " + S.LastUpdateCheck, Foreground = Res("TextSecondary"), FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
             var check = SmallBtn("지금 확인");
+            Updater.Info pending = null;
             check.Click += async (s, e) =>
             {
+                if (pending != null)
+                {
+                    check.IsEnabled = false; status.Text = "내려받는 중…";
+                    await Updater.InstallAsync(pending);
+                    check.IsEnabled = true;
+                    return;
+                }
                 check.IsEnabled = false; status.Text = "확인하는 중…";
                 var info = await Updater.CheckAsync(true);
-                status.Text = info != null ? "새 버전 " + info.Version.ToString(2) + " 이 있어요" : "마지막 확인  " + S.LastUpdateCheck;
                 check.IsEnabled = true;
+                if (info != null)
+                {
+                    pending = info;
+                    status.Text = "새 버전 " + info.Version.ToString(2) + " 이 있어요";
+                    check.Content = "지금 업데이트";
+                }
+                else status.Text = "마지막 확인  " + S.LastUpdateCheck;
             };
             Row("새 버전 확인", Horiz(status, check));
 

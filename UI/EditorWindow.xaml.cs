@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.IO;
 using System.Text.RegularExpressions;
@@ -26,6 +28,8 @@ namespace Chalkak
 
         static readonly System.Collections.Generic.List<EditorWindow> opened = new System.Collections.Generic.List<EditorWindow>();
         const int MaxOpenWindows = 10;
+
+        bool discard;       // '모두 닫기': 저장 여부를 묻지 않고 닫는다
 
         bool IsDirty { get { return surface != null && surface.Version != savedVersion; } }
 
@@ -347,7 +351,8 @@ namespace Chalkak
                 {
                     case Key.Z: if (shift) surface.DoRedo(); else surface.DoUndo(); e.Handled = true; return;
                     case Key.Y: surface.DoRedo(); e.Handled = true; return;
-                    case Key.C: Copy_Click(null, null); e.Handled = true; return;
+                    case Key.C: if (shift) CopyAll(); else Copy_Click(null, null); e.Handled = true; return;
+                    case Key.W: if (shift) CloseAll(); else Close(); e.Handled = true; return;
                     case Key.S: Save_Click(null, null); e.Handled = true; return;
                     case Key.D0: case Key.NumPad0: FitZoom(); e.Handled = true; return;
                     case Key.D1: case Key.NumPad1: SetZoom(1.0); e.Handled = true; return;
@@ -382,6 +387,55 @@ namespace Chalkak
                 default: return;
             }
             e.Handled = true;
+        }
+
+
+        // ================================================================ 일괄 복사 / 일괄 닫기
+        void CopyAll_Click(object sender, RoutedEventArgs e) { FinishText(true); CopyAll(); }
+        void CloseAll_Click(object sender, RoutedEventArgs e) { CloseAll(); }
+
+        /// <summary>열려 있는 모든 편집 창의 이미지를 파일 목록으로 클립보드에 복사한다 (붙여넣으면 여러 장이 한 번에 들어감).</summary>
+        static void CopyAll()
+        {
+            try
+            {
+                string dir = Path.Combine(AppSettings.TempRoot, "batch");
+                try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { }
+                var files = new StringCollection();
+                foreach (var w in opened.ToArray())
+                {
+                    w.FinishText(true);
+                    string path = w.srcPath;
+                    if (w.IsDirty)                                   // 편집한 창은 편집 결과를 임시 파일로 내보낸다
+                    {
+                        string stem = Regex.Replace(Path.GetFileNameWithoutExtension(w.srcPath), "_edited(_\\d{3})?$", "");
+                        path = SaveService.SaveSource(w.surface.Render(null), dir, stem + "_edited");
+                    }
+                    if (File.Exists(path)) files.Add(path);
+                }
+                if (files.Count == 0) { Toast.Show("복사할 이미지가 없어요"); return; }
+                var data = new DataObject();
+                data.SetFileDropList(files);
+                bool ok = false;
+                for (int i = 0; i < 10 && !ok; i++)
+                {
+                    try { Clipboard.SetDataObject(data, true); ok = true; }
+                    catch { System.Threading.Thread.Sleep(40); }
+                }
+                if (ok) Toast.Show(files.Count + "장을 복사했어요", "붙여넣기(Ctrl+V)하면 한 번에 들어가요.");
+                else Toast.Show("복사하지 못했어요", "다른 프로그램이 클립보드를 사용 중이에요.");
+            }
+            catch (Exception ex) { Toast.Show("모두 복사하지 못했어요", ex.Message); }
+        }
+
+        /// <summary>열려 있는 편집 창을 전부 닫는다. 저장하지 않은 편집 내용은 묻지 않고 버린다 (원본 파일은 그대로).</summary>
+        internal static void CloseAllWindows() { CloseAll(); }
+
+        static void CloseAll()
+        {
+            var all = opened.ToArray();
+            foreach (var w in all) w.discard = true;
+            foreach (var w in all) { try { w.Close(); } catch { } }
         }
 
         // ================================================================ 복사 / 공유 / 저장
@@ -441,6 +495,7 @@ namespace Chalkak
         protected override void OnClosing(CancelEventArgs e)
         {
             base.OnClosing(e);
+            if (discard) return;
             FinishText(true);
             if (surface.Version == savedVersion) return;
             int r = DialogWindow.Ask("편집한 내용을 저장할까요?", "저장하지 않으면 변경 사항이 사라져요. 원본 파일은 그대로 남아 있어요.",

@@ -148,6 +148,7 @@ namespace Chalkak
                 new MenuItemDef { Text = "스크롤 캡처 (자동)", Hotkey = Hk("scrollAuto"), Click = () => CaptureService.Dispatch("scrollAuto") },
                 new MenuItemDef { Text = "스크롤 캡처 (수동)", Hotkey = Hk("scrollManual"), Click = () => CaptureService.Dispatch("scrollManual") },
                 MenuItemDef.Sep(),
+                new MenuItemDef { Text = "열린 편집 창 모두 닫기", Click = () => EditorWindow.CloseAllWindows() },
                 new MenuItemDef { Text = "저장 폴더 열기", Click = () => ExplorerUtil.OpenFolder(AppSettings.Current.SaveFolder) },
                 new MenuItemDef { Text = "보관된 반복 촬영 열기…", Click = () => Recovery.OpenPending() },
                 new MenuItemDef { Text = "설정…", Click = () => SettingsWindow.ShowSingleton() },

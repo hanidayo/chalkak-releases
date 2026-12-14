@@ -58,6 +58,8 @@
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
                         <Button x:Name="CopyBtn" Content="복사" ToolTip="영역이 있으면 영역만, 없으면 전체 (Ctrl+C)" Style="{StaticResource PillButton}" Padding="14,6" Margin="0,0,6,0" Click="Copy_Click"/>
+                        <Button x:Name="CopyAllBtn" Content="모두 복사" ToolTip="열려 있는 모든 편집 창의 이미지를 파일로 한 번에 복사 (Ctrl+Shift+C)&#10;카카오톡·슬랙·탐색기 등에 붙여넣으면 여러 장이 한꺼번에 들어가요" Style="{StaticResource PillButton}" Padding="14,6" Margin="0,0,6,0" Click="CopyAll_Click"/>
+                        <Button x:Name="CloseAllBtn" Content="모두 닫기" ToolTip="열려 있는 모든 편집 창을 저장 여부를 묻지 않고 닫기 (Ctrl+Shift+W)" Style="{StaticResource PillButton}" Padding="14,6" Margin="0,0,6,0" Click="CloseAll_Click"/>
                         <Button x:Name="FolderBtn" Content="폴더 열기" Style="{StaticResource PillButton}" Padding="14,6" Margin="0,0,6,0" Click="Folder_Click"/>
                         <Button x:Name="ShareBtn" Content="공유" Style="{StaticResource PillButton}" Padding="14,6" Margin="0,0,6,0" Click="Share_Click"/>
                         <Button x:Name="SaveBtn" Content="편집본 저장" ToolTip="원본은 그대로 두고 _edited 파일로 저장 (Ctrl+S)" Style="{StaticResource PrimaryButton}" Padding="16,6" Click="Save_Click"/>
