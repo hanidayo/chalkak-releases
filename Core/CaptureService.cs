@@ -20,6 +20,7 @@ namespace Chalkak
         public static void Dispatch(string action)
         {
             if (action == "scrollAdd") { var h = ScrollCapture.AddHandler; if (h != null) h(); return; }
+            if (action == "record" && Recorder.Active) { Recorder.RequestStop(); return; }
             if (action == "repeat" && RepeatController.Active) { RepeatController.RequestStop(); return; }
             if (busy) return;
             Run(action);
@@ -41,6 +42,7 @@ namespace Chalkak
                     case "repeat": await DoRepeat(); break;
                     case "scrollAuto": await ScrollCapture.RunAuto(); break;
                     case "scrollManual": await ScrollCapture.RunManual(); break;
+                    case "record": await Recorder.Run(); break;
                 }
             }
             catch (Exception ex)

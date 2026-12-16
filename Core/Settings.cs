@@ -11,6 +11,7 @@ namespace Chalkak
     public enum FullScope { AllMonitors, PrimaryOnly }
     public enum CaptureTarget { Full, MouseMonitor, ActiveWindow, Region }
     public enum Sensitivity { Strict, Normal, Loose }
+    public enum RecordFormat { Mp4, Gif }
 
     public class AppSettings
     {
@@ -34,6 +35,14 @@ namespace Chalkak
         public Sensitivity SimilarSensitivity { get; set; } = Sensitivity.Strict;
         public int MaxRepeatFrames { get; set; } = 600;
 
+        public RecordFormat RecordFormat { get; set; } = RecordFormat.Mp4;
+        public CaptureTarget RecordTarget { get; set; } = CaptureTarget.Region;
+        public bool RecordSystemAudio { get; set; } = true;
+        public bool RecordMic { get; set; } = false;
+        public bool RecordCursor { get; set; } = true;
+        public int RecordFps { get; set; } = 15;                 // MP4: 10 / 15 / 30
+        public int RecordMaxSec { get; set; } = 120;             // 10~120
+
         public bool AutoStart { get; set; } = false;
         public bool CloseToTray { get; set; } = true;
         public bool FirstRunDone { get; set; } = false;
@@ -53,6 +62,7 @@ namespace Chalkak
             { "scrollManual", "Ctrl+Alt+Shift+S" },
             { "delay", "Ctrl+Alt+D" },
             { "repeat", "Ctrl+Alt+R" },
+            { "record", "Ctrl+Alt+V" },
         };
 
         // ---------- 저장/불러오기 ----------
@@ -106,6 +116,8 @@ namespace Chalkak
             if (MaxRepeatFrames < 10 || MaxRepeatFrames > 5000) MaxRepeatFrames = 600;
             if (SoundVolume < 0 || SoundVolume > 100) SoundVolume = 80;
             if (string.IsNullOrWhiteSpace(SoundName) || !(SoundName == "custom" || SoundName == "beepshot" || SoundName == "shot" || SoundName == "burst" || SoundName == "soft")) SoundName = "beepshot";
+            if (RecordFps != 10 && RecordFps != 15 && RecordFps != 30) RecordFps = 15;
+            if (RecordMaxSec < 10 || RecordMaxSec > 120) RecordMaxSec = 120;
             if (Hotkeys == null) Hotkeys = DefaultHotkeys();
             foreach (var kv in DefaultHotkeys())
                 if (!Hotkeys.ContainsKey(kv.Key)) Hotkeys[kv.Key] = kv.Value;

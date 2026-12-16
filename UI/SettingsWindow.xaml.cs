@@ -43,7 +43,7 @@ namespace Chalkak
         static Brush Res(string k) { return (Brush)Application.Current.FindResource(k); }
 
         static int lastTab;
-        static readonly string[] TabNames = { "일반", "캡처", "소리", "단축키", "정보" };
+        static readonly string[] TabNames = { "일반", "캡처", "녹화", "소리", "단축키", "정보" };
 
         void Build()
         {
@@ -72,8 +72,9 @@ namespace Chalkak
             {
                 case 0: BuildGeneral(); break;
                 case 1: BuildCapture(); break;
-                case 2: BuildSound(); break;
-                case 3: BuildHotkeys(); break;
+                case 2: BuildRecord(); break;
+                case 3: BuildSound(); break;
+                case 4: BuildHotkeys(); break;
                 default: BuildAbout(); break;
             }
         }
@@ -110,6 +111,22 @@ namespace Chalkak
             Row("묶는 기준", Segmented(S.SimilarSensitivity, new[] { Tuple.Create("엄격", Sensitivity.Strict), Tuple.Create("보통", Sensitivity.Normal), Tuple.Create("느슨", Sensitivity.Loose) }, v => { S.SimilarSensitivity = v; S.Save(); }),
                 "엄격: 작은 글자 변화도 따로 둬요 · 느슨: 더 많이 묶어요");
             Row("최대 촬영 수", Stepper(S.MaxRepeatFrames, 50, 2000, 50, "0'장'", v => { S.MaxRepeatFrames = (int)v; S.Save(); }), "메모리·디스크 보호를 위한 상한이에요.");
+        }
+
+        void BuildRecord()
+        {
+            Section("영상 녹화");
+            Row("저장 형식", Segmented(S.RecordFormat, new[] { Tuple.Create("MP4", RecordFormat.Mp4), Tuple.Create("GIF", RecordFormat.Gif) }, v => { S.RecordFormat = v; S.Save(); }),
+                "MP4: 화질·용량이 좋고 소리를 넣을 수 있어요.\nGIF: 메신저에서 바로 재생되지만 소리가 없고 최대 30초, 폭 800px로 줄어요.");
+            Row("녹화 대상", TargetSeg(S.RecordTarget, v => { S.RecordTarget = v; S.Save(); }), "단축키를 누르면 대상이 정해지고 바로 녹화가 시작돼요. 다시 누르거나 ‘정지’를 누르면 저장돼요.");
+            Row("최대 녹화 시간", Stepper(S.RecordMaxSec, 10, 120, 10, "0'초'", v => { S.RecordMaxSec = (int)v; S.Save(); }), "최대 2분. 시간이 다 되면 자동으로 멈춰요.");
+            Row("프레임 속도 (MP4)", Segmented(S.RecordFps, new[] { Tuple.Create("10", 10), Tuple.Create("15", 15), Tuple.Create("30", 30) }, v => { S.RecordFps = v; S.Save(); }),
+                "높을수록 부드럽지만 컴퓨터가 더 힘들어요. 보통은 15를 추천해요.");
+            Row("마우스 커서 포함", Switch(S.RecordCursor, v => { S.RecordCursor = v; S.Save(); }));
+
+            Section("녹화 소리 (MP4)");
+            Row("시스템 소리 포함", Switch(S.RecordSystemAudio, v => { S.RecordSystemAudio = v; S.Save(); }), "영상·음악·게임 등 컴퓨터에서 나오는 소리를 같이 녹음해요.");
+            Row("마이크 소리 포함", Switch(S.RecordMic, v => { S.RecordMic = v; S.Save(); }), "기본 마이크로 말하는 소리를 같이 녹음해요. 두 가지를 모두 켜면 섞여서 들어가요.");
         }
 
         void BuildSound()
@@ -174,6 +191,7 @@ namespace Chalkak
             AddHotkeyRow("monitor", "모니터 선택");
             AddHotkeyRow("delay", "지연 캡처");
             AddHotkeyRow("repeat", "반복 캡처 시작/중지");
+            AddHotkeyRow("record", "영상 녹화 시작/중지");
             AddHotkeyRow("scrollAuto", "스크롤 캡처 (자동)");
             AddHotkeyRow("scrollManual", "스크롤 캡처 (수동)");
             var reset = SmallBtn("기본값으로 되돌리기");
