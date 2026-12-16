@@ -19,6 +19,7 @@ namespace Chalkak
             base.OnStartup(e);
 
             // 업데이트 직후 다시 시작된 경우: 이전 프로세스가 끝날 때까지 기다린다
+            foreach (var a in e.Args) if (string.Equals(a, "--wait-pid", StringComparison.OrdinalIgnoreCase)) Updater.Log("업데이트 후 새 버전이 시작됐어요 (" + Updater.Current.ToString(2) + ")");
             for (int i = 0; i + 1 < e.Args.Length; i++)
             {
                 int oldPid;
@@ -104,21 +105,28 @@ namespace Chalkak
         }
 
         /// <summary>완전 종료. 저장하지 않은 갤러리·편집 내용이 있으면 먼저 확인한다.</summary>
-        internal static void Quit(bool afterUpdate = false)
+        /// <summary>종료해도 되는지 확인한다 (진행 중인 반복 촬영, 갤러리, 저장하지 않은 편집 창). 취소하면 false.</summary>
+        internal static bool ConfirmQuit()
         {
-            if (quitting) return;
             if (RepeatController.Active)
             {
                 int r = DialogWindow.Ask("반복 촬영이 진행 중이에요", "지금 종료하면 촬영이 멈춰요.", new[] { "계속 촬영", "중지하고 종료" }, 0, 1);
-                if (r != 1) return;
+                if (r != 1) return false;
                 RepeatController.RequestStop();
             }
-            if (!GalleryWindow.CloseAll()) return;
+            if (!GalleryWindow.CloseAll()) return false;
             foreach (var w in Current.Windows.OfType<EditorWindow>().ToList())
             {
                 w.Close();
-                if (w.IsLoaded) return;                     // 사용자가 취소함
+                if (w.IsLoaded) return false;                // 사용자가 취소함
             }
+            return true;
+        }
+
+        internal static void Quit(bool afterUpdate = false)
+        {
+            if (quitting) return;
+            if (!afterUpdate && !ConfirmQuit()) return;     // 업데이트 때는 이미 확인을 마친 상태
             quitting = true;
             try { if (Tray != null) Tray.Dispose(); } catch { }
             try { if (Hotkeys != null) Hotkeys.Dispose(); } catch { }

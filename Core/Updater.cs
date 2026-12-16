@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
@@ -151,6 +152,15 @@ namespace Chalkak
                     if (!string.Equals(got, info.Sha256, StringComparison.OrdinalIgnoreCase)) throw new IOException("파일 검증(SHA-256)에 실패했어요.");
                 }
 
+                // 저장하지 않은 편집이 있으면 여기서 먼저 확인한다 (취소하면 업데이트도 취소)
+                if (!App.ConfirmQuit())
+                {
+                    try { File.Delete(tmp); } catch { }
+                    busy = false;
+                    Toast.Show("업데이트를 취소했어요", "나중에 다시 시도할 수 있어요.");
+                    return;
+                }
+
                 string exe = Environment.ProcessPath;
                 string old = exe + ".old";
                 if (File.Exists(old)) { try { File.Delete(old); } catch { } }
@@ -158,7 +168,14 @@ namespace Chalkak
                 try { File.Move(tmp, exe); }
                 catch { try { File.Move(old, exe); } catch { } throw; }
 
-                Process.Start(new ProcessStartInfo(exe, "--tray --wait-pid " + Environment.ProcessId) { UseShellExecute = false });
+                // 이 프로그램이 끝난 뒤에도 살아남는 별도의 cmd 로 잠시 기다렸다가 새 버전을 시작한다.
+                var psi = new ProcessStartInfo("cmd.exe",
+                    "/c \"ping 127.0.0.1 -n 3 >nul & start \"\" \"" + exe + "\" --tray --wait-pid " + Environment.ProcessId + "\"")
+                { UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = Path.GetDirectoryName(exe) };
+                foreach (var key in psi.Environment.Keys.Cast<string>().ToList())          // 단일 파일 앱이 이 프로세스의 .NET 설정을 물려받지 않게
+                    if (key.StartsWith("DOTNET_", StringComparison.OrdinalIgnoreCase) || key.StartsWith("COMPlus_", StringComparison.OrdinalIgnoreCase)) psi.Environment.Remove(key);
+                Log("새 버전을 시작해요: " + exe);
+                Process.Start(psi);
                 busy = false;
                 App.Quit(true);
             }
@@ -168,6 +185,17 @@ namespace Chalkak
                 try { if (tmp != null && File.Exists(tmp)) File.Delete(tmp); } catch { }
                 Toast.Show("업데이트하지 못했어요", ex.Message);
             }
+        }
+
+        /// <summary>업데이트 과정을 데이터 폴더의 update.log 에 남긴다 (문제가 생겼을 때 확인용).</summary>
+        public static void Log(string text)
+        {
+            try
+            {
+                Directory.CreateDirectory(AppSettings.DataDir);
+                File.AppendAllText(Path.Combine(AppSettings.DataDir, "update.log"), DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + text + Environment.NewLine);
+            }
+            catch { }
         }
 
         /// <summary>이전 업데이트가 남긴 파일 정리</summary>
