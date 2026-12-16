@@ -193,7 +193,8 @@ namespace Chalkak
             AddHotkeyRow("monitor", "모니터 선택");
             AddHotkeyRow("delay", "지연 캡처");
             AddHotkeyRow("repeat", "반복 캡처 시작/중지");
-            AddHotkeyRow("record", "영상 녹화 시작/중지");
+            AddHotkeyRow("record", "영상 녹화 시작 (녹화 중에 다시 누르면 중지)");
+            AddHotkeyRow("recordStop", "영상 녹화 중지 (선택)");
             AddHotkeyRow("scrollAuto", "스크롤 캡처 (자동)");
             AddHotkeyRow("scrollManual", "스크롤 캡처 (수동)");
             var reset = SmallBtn("기본값으로 되돌리기");

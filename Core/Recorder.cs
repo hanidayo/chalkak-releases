@@ -69,6 +69,8 @@ namespace Chalkak
             }
             string label = gif ? "GIF" : "MP4" + (sys != null ? " · 시스템 소리" : "") + (mic != null ? " · 마이크" : "");
 
+            string stopKey;
+            if (s.Hotkeys != null && s.Hotkeys.TryGetValue("record", out stopKey) && !string.IsNullOrWhiteSpace(stopKey)) label += "  ·  정지 " + stopKey;
             var hud = new RecordHud(target.Monitor, maxSec, label, () => clock.Elapsed.TotalSeconds);
             hud.StopClicked += RequestStop;
             hud.Show();

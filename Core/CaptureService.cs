@@ -20,7 +20,8 @@ namespace Chalkak
         public static void Dispatch(string action)
         {
             if (action == "scrollAdd") { var h = ScrollCapture.AddHandler; if (h != null) h(); return; }
-            if (action == "record" && Recorder.Active) { Recorder.RequestStop(); return; }
+            if ((action == "record" || action == "recordStop") && Recorder.Active) { Recorder.RequestStop(); return; }
+            if (action == "recordStop") return;                 // 녹화 중이 아닐 때의 중지 단축키는 무시
             if (action == "repeat" && RepeatController.Active) { RepeatController.RequestStop(); return; }
             if (busy) return;
             Run(action);

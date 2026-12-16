@@ -65,6 +65,7 @@ namespace Chalkak
             { "delay", "Ctrl+Alt+D" },
             { "repeat", "Ctrl+Alt+R" },
             { "record", "Ctrl+Alt+V" },
+            { "recordStop", "Ctrl+Alt+Shift+V" },
         };
 
         // ---------- 저장/불러오기 ----------
