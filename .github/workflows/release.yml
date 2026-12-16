@@ -1,7 +1,9 @@
 name: release
 on:
   push:
+    branches: [main]
     tags: ['v*']
+  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -9,17 +11,41 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide version
+        id: ver
+        shell: pwsh
+        run: |
+          if ("${{ github.ref_type }}" -eq "tag") {
+            $v = "${{ github.ref_name }}".TrimStart('v')
+            $skip = "false"
+          } else {
+            $v = (Select-String -Path Chalkak.csproj -Pattern '<Version>([^<]+)</Version>').Matches[0].Groups[1].Value
+            $skip = "false"
+            git fetch --tags --quiet
+            if (git tag -l "v$v") { $skip = "true" }
+          }
+          "version=$v" >> $env:GITHUB_OUTPUT
+          "tag=v$v" >> $env:GITHUB_OUTPUT
+          "skip=$skip" >> $env:GITHUB_OUTPUT
+          Write-Host "version=$v skip=$skip"
       - uses: actions/setup-dotnet@v4
+        if: steps.ver.outputs.skip != 'true'
         with:
           dotnet-version: 8.0.x
       - name: Publish
+        if: steps.ver.outputs.skip != 'true'
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}".TrimStart('v')
-          dotnet publish Chalkak.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=$v -o dist
+          dotnet publish Chalkak.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=${{ steps.ver.outputs.version }} -o dist
           if (!(Test-Path dist/Chalkak.exe)) { Get-ChildItem dist; throw "Chalkak.exe not found" }
       - name: Release
+        if: steps.ver.outputs.skip != 'true'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: 찰칵 ${{ steps.ver.outputs.version }}
           files: dist/Chalkak.exe
           generate_release_notes: true

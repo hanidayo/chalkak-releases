@@ -56,7 +56,8 @@ Windows용 애플 감성 화면 캡처 프로그램. 시스템 트레이에 상�
 
 ## 새 버전 배포 (자동 업데이트)
 
-1. `Chalkak.csproj`의 `<Version>`을 올립니다 (예: 1.0.1).
-2. 커밋 후 태그를 푸시합니다: `git tag v1.0.1 && git push origin main v1.0.1`
-3. GitHub Actions(`.github/workflows/release.yml`)가 빌드해서 릴리스에 `Chalkak.exe`를 올립니다.
-4. 실행 중인 찰칵이 하루에 한 번(그리고 시작할 때) 확인해 새 버전을 알려 줍니다.
+1. `Chalkak.csproj`의 `<Version>`을 올립니다 (예: 1.5).
+2. `main`에 푸시하면 GitHub Actions(`.github/workflows/release.yml`)가 그 버전의 태그(`v1.5`)가 아직 없을 때만 빌드해서 릴리스를 만들고 `Chalkak.exe`를 붙입니다. 같은 버전을 다시 푸시해도 새로 만들지 않아요.
+3. 실행 중인 찰칵이 시작할 때와 하루에 한 번 확인해 새 버전을 알려 줍니다.
+
+태그(`v1.5`)를 직접 만들어 푸시하거나 GitHub 웹에서 릴리스를 만들어도 같은 방식으로 빌드됩니다.
