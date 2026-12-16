@@ -34,6 +34,12 @@ namespace Chalkak
             rect.Width &= ~1; rect.Height &= ~1;                                    // H.264 는 짝수 크기만 가능
             if (rect.Width < 16 || rect.Height < 16) { Toast.Show("녹화할 영역이 너무 작아요"); return; }
 
+            if (s.RecordCountdown > 0)
+            {
+                if (!await CountdownWindow.Run(s.RecordCountdown, target.Monitor.Bounds)) return;   // 카운트다운 중 취소
+                await Task.Delay(150);
+            }
+
             bool gif = s.RecordFormat == RecordFormat.Gif;
             string notes = null;
 #if !CHALKAK_SHARE

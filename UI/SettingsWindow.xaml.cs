@@ -119,6 +119,7 @@ namespace Chalkak
             Row("저장 형식", Segmented(S.RecordFormat, new[] { Tuple.Create("MP4", RecordFormat.Mp4), Tuple.Create("GIF", RecordFormat.Gif) }, v => { S.RecordFormat = v; S.Save(); }),
                 "MP4: 화질·용량이 좋고 소리를 넣을 수 있어요.\nGIF: 메신저에서 바로 재생되지만 소리가 없고 최대 30초, 폭 800px로 줄어요.");
             Row("녹화 대상", TargetSeg(S.RecordTarget, v => { S.RecordTarget = v; S.Save(); }), "단축키를 누르면 대상이 정해지고 바로 녹화가 시작돼요. 다시 누르거나 ‘정지’를 누르면 저장돼요.");
+            Row("시작 전 카운트다운", Stepper(S.RecordCountdown, 0, 10, 1, "0'초'", v => { S.RecordCountdown = (int)v; S.Save(); }), "대상을 고른 뒤 이 시간만큼 세고 나서 녹화를 시작해요. 0이면 바로 시작해요. 카운트다운 중 Esc나 클릭으로 취소할 수 있어요.");
             Row("최대 녹화 시간", Stepper(S.RecordMaxSec, 10, 120, 10, "0'초'", v => { S.RecordMaxSec = (int)v; S.Save(); }), "최대 2분. 시간이 다 되면 자동으로 멈춰요.");
             Row("프레임 속도 (MP4)", Segmented(S.RecordFps, new[] { Tuple.Create("10", 10), Tuple.Create("15", 15), Tuple.Create("30", 30) }, v => { S.RecordFps = v; S.Save(); }),
                 "높을수록 부드럽지만 컴퓨터가 더 힘들어요. 보통은 15를 추천해요.");

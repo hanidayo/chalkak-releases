@@ -13,6 +13,15 @@ namespace Chalkak
     /// <summary>Windows 기본 인코더(Media Foundation)로 H.264/AAC MP4 를 만든다. 별도 프로그램이 필요 없다.</summary>
     internal static class Mp4Encoder
     {
+        static byte[] FlipRows(byte[] src, int w, int h)
+        {
+            int stride = w * 4;
+            var dst = new byte[src.Length];
+            for (int y = 0; y < h; y++)
+                Buffer.BlockCopy(src, y * stride, dst, (h - 1 - y) * stride, stride);
+            return dst;
+        }
+
         public static async Task Encode(string path, int frameCount, Func<int, byte[]> frames, int w, int h, int fps, byte[] pcm48kStereo16)
         {
             bool hasAudio = pcm48kStereo16 != null && pcm48kStereo16.Length > 0;
@@ -45,7 +54,7 @@ namespace Chalkak
                         if (req.StreamDescriptor is VideoStreamDescriptor)
                         {
                             if (vi >= frameCount) { req.Sample = null; return; }
-                            byte[] px = frames(vi);
+                            byte[] px = FlipRows(frames(vi), w, h);          // Media Foundation 은 BGRA 를 아래쪽 줄부터 읽어서 뒤집어 넘긴다
                             var sample = MediaStreamSample.CreateFromBuffer(CryptographicBuffer.CreateFromByteArray(px),
                                 TimeSpan.FromTicks(vi * 10000000L / fps));
                             sample.Duration = TimeSpan.FromTicks(10000000L / fps);

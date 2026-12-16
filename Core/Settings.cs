@@ -42,6 +42,7 @@ namespace Chalkak
         public bool RecordCursor { get; set; } = true;
         public int RecordFps { get; set; } = 15;                 // MP4: 10 / 15 / 30
         public int RecordMaxSec { get; set; } = 120;             // 10~120
+        public int RecordCountdown { get; set; } = 3;            // 시작 전 카운트다운(초), 0 = 바로 시작
 
         public bool AutoStart { get; set; } = false;
         public bool CloseToTray { get; set; } = true;
@@ -118,6 +119,7 @@ namespace Chalkak
             if (string.IsNullOrWhiteSpace(SoundName) || !(SoundName == "custom" || SoundName == "beepshot" || SoundName == "shot" || SoundName == "burst" || SoundName == "soft")) SoundName = "beepshot";
             if (RecordFps != 10 && RecordFps != 15 && RecordFps != 30) RecordFps = 15;
             if (RecordMaxSec < 10 || RecordMaxSec > 120) RecordMaxSec = 120;
+            if (RecordCountdown < 0 || RecordCountdown > 10) RecordCountdown = 3;
             if (Hotkeys == null) Hotkeys = DefaultHotkeys();
             foreach (var kv in DefaultHotkeys())
                 if (!Hotkeys.ContainsKey(kv.Key)) Hotkeys[kv.Key] = kv.Value;
