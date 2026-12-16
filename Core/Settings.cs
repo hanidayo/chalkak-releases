@@ -40,6 +40,7 @@ namespace Chalkak
         public bool RecordSystemAudio { get; set; } = true;
         public bool RecordMic { get; set; } = false;
         public bool RecordCursor { get; set; } = true;
+        public bool RecordReveal { get; set; } = true;           // 녹화가 끝나면 저장 폴더를 열고 파일을 선택
         public int RecordFps { get; set; } = 15;                 // MP4: 10 / 15 / 30
         public int RecordMaxSec { get; set; } = 120;             // 10~120
         public int RecordCountdown { get; set; } = 3;            // 시작 전 카운트다운(초), 0 = 바로 시작

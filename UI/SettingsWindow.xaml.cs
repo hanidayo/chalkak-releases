@@ -123,6 +123,7 @@ namespace Chalkak
             Row("최대 녹화 시간", Stepper(S.RecordMaxSec, 10, 120, 10, "0'초'", v => { S.RecordMaxSec = (int)v; S.Save(); }), "최대 2분. 시간이 다 되면 자동으로 멈춰요.");
             Row("프레임 속도 (MP4)", Segmented(S.RecordFps, new[] { Tuple.Create("10", 10), Tuple.Create("15", 15), Tuple.Create("30", 30) }, v => { S.RecordFps = v; S.Save(); }),
                 "높을수록 부드럽지만 컴퓨터가 더 힘들어요. 보통은 15를 추천해요.");
+            Row("녹화 후 폴더 열기", Switch(S.RecordReveal, v => { S.RecordReveal = v; S.Save(); }), "저장이 끝나면 저장 폴더가 열리고 방금 만든 파일이 선택돼요.");
             Row("마우스 커서 포함", Switch(S.RecordCursor, v => { S.RecordCursor = v; S.Save(); }));
 
             Section("녹화 소리 (MP4)");

@@ -215,6 +215,7 @@ namespace Chalkak
                 long size = new FileInfo(outPath).Length;
                 string info = Path.GetFileName(outPath) + "  (" + Fmt(total) + ", " + (size / 1024.0 / 1024.0).ToString("0.0") + " MB)";
                 string tail = notes ?? (audioNotes.Count > 0 ? audioNotes[0] : null);
+                if (s.RecordReveal) ExplorerUtil.Reveal(pathShown);
                 Toast.Show("녹화를 저장했어요", tail == null ? info : info + "\n" + tail, "폴더 열기", () => ExplorerUtil.Reveal(pathShown), 6000);
             }
             catch (Exception ex)
