@@ -26,6 +26,13 @@ namespace Chalkak
         void BuildLanguages()
         {
             var langs = TextReader.Languages();
+            if (langs.Count > 0 && !langs.Exists(l => l.Tag.StartsWith("ko", StringComparison.OrdinalIgnoreCase)))
+            {
+                var add = new Button { Content = "한국어 추가 방법", Style = (Style)FindResource("PillButton"), Padding = new Thickness(12, 4, 12, 4) };
+                add.Click += (s, e) => ShowHelp("이 PC에는 한국어 글자 인식이 없어서 한글을 잘못 읽을 수 있어요." + HowToInstall, true);
+                LangHost.Child = add;
+                return;
+            }
             if (langs.Count < 2) { LangHost.Visibility = Visibility.Collapsed; return; }
             string cur = AppSettings.Current.TextLanguage;
             if (!langs.Exists(l => l.Tag == cur)) cur = "auto";
@@ -45,6 +52,9 @@ namespace Chalkak
             }
             LangHost.Child = row;
         }
+
+        const string HowToInstall = "\n\nWindows 설정 > 시간 및 언어 > 언어 및 지역에서 한국어와 영어를 추가해 주세요. " +
+            "이미 있다면 언어 옆 … > 언어 옵션에서 ‘광학 문자 인식’을 설치하면 돼요.\n\n설치한 뒤 이 창을 닫고 ‘글자 복사’를 다시 눌러 주세요.";
 
         bool partial;
 
@@ -69,8 +79,7 @@ namespace Chalkak
             catch (TextReader.NoLanguageException ex)
             {
                 if (id != run) return;
-                ShowHelp(ex.Message + "\n\nWindows 설정 > 시간 및 언어 > 언어 및 지역에서 한국어와 영어를 추가해 주세요. " +
-                    "이미 있다면 언어 옆 … > 언어 옵션에서 ‘광학 문자 인식’을 설치하면 돼요.", true);
+                ShowHelp(ex.Message + HowToInstall, true);
             }
             catch (Exception ex)
             {
@@ -81,7 +90,7 @@ namespace Chalkak
 
         void ShowHelp(string text, bool settings)
         {
-            StatusText.Text = "글자를 읽지 못했어요";
+            StatusText.Text = Box.Text.Length > 0 ? "" : "글자를 읽지 못했어요";
             Box.Visibility = Visibility.Collapsed;
             HelpText.Text = text;
             HelpBtn.Visibility = settings ? Visibility.Visible : Visibility.Collapsed;
