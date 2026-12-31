@@ -20,6 +20,9 @@ namespace Chalkak
     /// </summary>
     internal static class TextReader
     {
+        /// <summary>읽은 한 줄과 그림 안의 위치(픽셀)</summary>
+        public class Line { public Rect Box; public string Text; }
+
         public class Lang { public string Tag; public string Name; }
 
         /// <summary>글자 인식을 쓸 수 있는 언어가 이 PC 에 없을 때</summary>
@@ -51,7 +54,7 @@ namespace Chalkak
 
         /// <param name="image">Freeze 된 그림</param>
         /// <param name="tag">언어 태그. "auto" 면 한국어와 영어 중 알맞은 쪽</param>
-        public static async Task<string> ReadAsync(BitmapSource image, string tag)
+        public static async Task<List<Line>> ReadLinesAsync(BitmapSource image, string tag)
         {
             var langs = OcrEngine.AvailableRecognizerLanguages.ToList();
             if (langs.Count == 0) throw new NoLanguageException("이 PC에 글자 인식 언어가 설치되어 있지 않아요.");
@@ -63,18 +66,17 @@ namespace Chalkak
             var en = langs.FirstOrDefault(l => Is(l.LanguageTag, "en"));
             if (ko == null) return await Task.Run(() => ReadWith(image, en ?? langs[0]));
 
-            string text = await Task.Run(() => ReadWith(image, ko));
-            if (en == null) return text;
+            var lines = await Task.Run(() => ReadWith(image, ko));
+            if (en == null) return lines;
+            string text = Join(lines);
             int hangul = text.Count(c => c >= 0xAC00 && c <= 0xD7A3);
             int latin = text.Count(c => (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'));
-            if (hangul * 10 >= hangul + latin && hangul > 0) return text;      // 한글이 10% 이상이면 한국어 결과를 쓴다
-            string eng = await Task.Run(() => ReadWith(image, en));            // 한글이 거의 없으면 영어로 읽는 편이 정확하다
-            return string.IsNullOrWhiteSpace(eng) ? text : eng;
+            if (hangul * 10 >= hangul + latin && hangul > 0) return lines;     // 한글이 10% 이상이면 한국어 결과를 쓴다
+            var eng = await Task.Run(() => ReadWith(image, en));            // 한글이 거의 없으면 영어로 읽는 편이 정확하다
+            return eng.Count == 0 ? lines : eng;
         }
 
-        class Line { public double Y; public string Text; }
-
-        static async Task<string> ReadWith(BitmapSource image, Language lang)
+        static async Task<List<Line>> ReadWith(BitmapSource image, Language lang)
         {
             var engine = OcrEngine.TryCreateFromLanguage(lang);
             if (engine == null) throw new NoLanguageException(lang.DisplayName + " 글자 인식을 시작하지 못했어요.");
@@ -105,13 +107,15 @@ namespace Chalkak
                         double y = top + l.Words.Average(x => x.BoundingRect.Y + x.BoundingRect.Height / 2);
                         if (top > 0 && y < top + Overlap / 2) continue;
                         if (!last && y >= bottom - Overlap / 2) continue;
-                        lines.Add(new Line { Y = y, Text = noSpace ? string.Concat(l.Words.Select(x => x.Text)) : l.Text });
+                        Rect box = Rect.Empty;
+                        foreach (var x in l.Words) box.Union(new Rect(x.BoundingRect.X / scale, (x.BoundingRect.Y + top) / scale, x.BoundingRect.Width / scale, x.BoundingRect.Height / scale));
+                        lines.Add(new Line { Box = box, Text = noSpace ? string.Concat(l.Words.Select(x => x.Text)) : l.Text });
                     }
                 }
                 if (last) break;
                 top = bottom - Overlap;
             }
-            return string.Join("\r\n", lines.Select(l => l.Text));
+            return lines;
         }
 
         static SoftwareBitmap Slice(BitmapSource src, int top, int w, int h)
@@ -124,11 +128,14 @@ namespace Chalkak
         }
 #else
         public static List<Lang> Languages() { return new List<Lang>(); }
-        public static Task<string> ReadAsync(BitmapSource image, string tag)
+        public static Task<List<Line>> ReadLinesAsync(BitmapSource image, string tag)
         {
             throw new NotSupportedException("이 빌드에는 글자 읽기 기능이 들어 있지 않아요.");
         }
 #endif
+
+        public static async Task<string> ReadAsync(BitmapSource image, string tag) { return Join(await ReadLinesAsync(image, tag)); }
+        static string Join(List<Line> lines) { return string.Join("\r\n", lines.Select(l => l.Text)); }
 
         /// <summary>줄바꿈을 없애고 한 줄로 잇는다.</summary>
         public static string JoinLines(string text)

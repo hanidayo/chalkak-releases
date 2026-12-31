@@ -125,6 +125,7 @@ namespace Chalkak
         {
             undo.Clear(); redo.Clear(); Objects.Clear();
             Selected = null; Hidden = null; creating = null; dragObj = null; before = null; propBefore = null;
+            Translation = null;
             StateChanged = null; SelectionChanged = null; TextEditRequested = null;
             Base = null;
         }
@@ -410,9 +411,40 @@ namespace Chalkak
             dc.DrawImage(o.Cache, new Rect(x, y, w, h));
         }
 
+        /// <summary>번역 덮어쓰기 (좌표는 원본 이미지 기준). 원본 그림은 바꾸지 않는다.</summary>
+        public List<TransBlock> Translation;
+        public bool ShowTranslation;
+
+        public void SetTranslation(List<TransBlock> list, bool show)
+        {
+            Translation = list; ShowTranslation = show && list != null;
+            Version++;
+            InvalidateVisual();
+            if (StateChanged != null) StateChanged();
+        }
+
+        static void DrawTranslation(DrawingContext dc, TransBlock t)
+        {
+            var box = t.Box; box.Inflate(3, 2);
+            var brush = new SolidColorBrush(t.Fore);
+            double size = Math.Max(7, Math.Min(t.LineHeight * 1.0, box.Height));
+            FormattedText ft;
+            while (true)
+            {
+                ft = new FormattedText(t.Text, System.Globalization.CultureInfo.CurrentCulture, FlowDirection.LeftToRight, TextFace, size, brush, 1.0) { MaxTextWidth = Math.Max(size, box.Width) };
+                if (size <= 7 || (ft.Height <= box.Height + 3 && ft.MinWidth <= box.Width)) break;
+                size -= 0.5;
+            }
+            if (ft.Height > box.Height) box.Height = ft.Height;           // 아주 작은 칸은 아래로 조금 늘려 글자가 잘리지 않게
+            double r = Math.Min(5, box.Height / 4);
+            dc.DrawRoundedRectangle(new SolidColorBrush(t.Back), null, box, r, r);
+            dc.DrawText(ft, new Point(box.X, box.Y + (box.Height - ft.Height) / 2));
+        }
+
         void RenderContent(DrawingContext dc, bool export)
         {
             dc.DrawImage(Base, Full);
+            if (Translation != null && ShowTranslation) foreach (var t in Translation) DrawTranslation(dc, t);
             foreach (var o in Objects)
             {
                 if (o == Hidden) continue;
@@ -507,13 +539,9 @@ namespace Chalkak
 
         // =============================================================== 내보내기
         /// <summary>편집 결과를 원본 해상도로 합성한다. region이 있으면 그 부분만 (자르기 영역과 교차).</summary>
-        public BitmapSource Render(Rect? region)
+        /// <summary>Render 가 실제로 잘라 내는 영역(원본 픽셀)</summary>
+        public Rect PixelRect(Rect? region)
         {
-            var dv = new DrawingVisual();
-            using (var dc = dv.RenderOpen()) RenderContent(dc, true);
-            var rtb = new RenderTargetBitmap((int)W, (int)H, 96, 96, PixelFormats.Pbgra32);
-            rtb.Render(dv);
-            rtb.Freeze();
             Rect r = CropRect;
             if (region.HasValue)
             {
@@ -523,6 +551,18 @@ namespace Chalkak
             int x = (int)Math.Max(0, Math.Round(r.X)), y = (int)Math.Max(0, Math.Round(r.Y));
             int w = (int)Math.Min(W - x, Math.Max(1, Math.Round(r.Width)));
             int h = (int)Math.Min(H - y, Math.Max(1, Math.Round(r.Height)));
+            return new Rect(x, y, w, h);
+        }
+
+        public BitmapSource Render(Rect? region)
+        {
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen()) RenderContent(dc, true);
+            var rtb = new RenderTargetBitmap((int)W, (int)H, 96, 96, PixelFormats.Pbgra32);
+            rtb.Render(dv);
+            rtb.Freeze();
+            var pr = PixelRect(region);
+            int x = (int)pr.X, y = (int)pr.Y, w = (int)pr.Width, h = (int)pr.Height;
             BitmapSource result = (x == 0 && y == 0 && w == (int)W && h == (int)H) ? (BitmapSource)rtb : new CroppedBitmap(rtb, new Int32Rect(x, y, w, h));
             result.Freeze();
             return result;

@@ -285,7 +285,7 @@ namespace Chalkak
             var root = new Grid();
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var imgHost = new Border { Margin = new Thickness(20, 16, 20, 8), CornerRadius = new CornerRadius(14), Background = (Brush)FindResource("Canvas"), Child = img };
+            var imgHost = new Border { Margin = new Thickness(20, 16, 20, 8), CornerRadius = new CornerRadius(24), Background = (Brush)FindResource("Canvas"), Child = img };
             img.Margin = new Thickness(12);
             root.Children.Add(imgHost);
 

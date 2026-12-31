@@ -48,6 +48,10 @@ namespace Chalkak
         public string TextLanguage { get; set; } = "auto";       // 글자 복사: auto 또는 언어 태그(ko, en-US …)
         public bool TextJoinLines { get; set; } = false;         // 글자 복사: 줄바꿈 없이 한 줄로 복사
 
+        public string AiProvider { get; set; } = "claude";       // claude / openai / gemini (키는 여기 저장하지 않는다)
+        public bool AiBest { get; set; } = false;                // false = 빠르고 저렴, true = 더 정확
+        public Dictionary<string, DateTime> NoticeUntil { get; set; } = new Dictionary<string, DateTime>();   // 유의사항을 닫아 둔 기한 (UTC)
+
         public bool AutoStart { get; set; } = false;
         public bool CloseToTray { get; set; } = true;
         public bool FirstRunDone { get; set; } = false;
@@ -125,6 +129,8 @@ namespace Chalkak
             if (RecordFps != 10 && RecordFps != 15 && RecordFps != 30) RecordFps = 15;
             if (RecordMaxSec < 10 || RecordMaxSec > 120) RecordMaxSec = 120;
             if (RecordCountdown < 0 || RecordCountdown > 10) RecordCountdown = 3;
+            if (NoticeUntil == null) NoticeUntil = new Dictionary<string, DateTime>();
+            if (AiProvider != "claude" && AiProvider != "openai" && AiProvider != "gemini") AiProvider = "claude";
             if (Hotkeys == null) Hotkeys = DefaultHotkeys();
             foreach (var kv in DefaultHotkeys())
                 if (!Hotkeys.ContainsKey(kv.Key)) Hotkeys[kv.Key] = kv.Value;

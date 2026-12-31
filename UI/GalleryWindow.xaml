@@ -45,7 +45,7 @@
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Width="240" Margin="6" CornerRadius="14" BorderThickness="2.5"
+                                        <Border Width="240" Margin="6" CornerRadius="22" BorderThickness="2.5"
                                                 Background="{DynamicResource CardBg}" Cursor="Hand"
                                                 MouseLeftButtonDown="Card_MouseDown">
                                             <Border.Style>
@@ -60,8 +60,8 @@
                                             </Border.Style>
                                             <StackPanel>
                                                 <Grid Margin="6,6,6,0" Height="128">
-                                                    <Border CornerRadius="9" Background="{DynamicResource Canvas}">
-                                                        <Border CornerRadius="9">
+                                                    <Border CornerRadius="16" Background="{DynamicResource Canvas}">
+                                                        <Border CornerRadius="16">
                                                             <Border.Background>
                                                                 <ImageBrush ImageSource="{Binding Thumb}" Stretch="Uniform"/>
                                                             </Border.Background>

@@ -35,6 +35,111 @@ namespace Chalkak
             r.Render(w); r.Freeze(); ImageUtil.WritePng(r, path);
         }
 
+        class Fake : System.Net.Http.HttpMessageHandler
+        {
+            public int Count; public string LastUrl, LastBody; public int Status = 200; public string Answer = "";
+            protected override async Task<System.Net.Http.HttpResponseMessage> SendAsync(System.Net.Http.HttpRequestMessage r, System.Threading.CancellationToken c)
+            {
+                Count++; LastUrl = r.RequestUri.ToString(); LastBody = r.Content == null ? "" : await r.Content.ReadAsStringAsync();
+                await Task.Delay(700);
+                string q = System.Text.Json.JsonSerializer.Serialize(Answer), host = r.RequestUri.Host, body;
+                if (host.Contains("anthropic")) body = "{\"content\":[{\"type\":\"thinking\",\"thinking\":\"x\"},{\"type\":\"text\",\"text\":" + q + "}]}";
+                else if (host.Contains("openai")) body = "{\"output\":[{\"type\":\"reasoning\",\"summary\":[]},{\"type\":\"message\",\"content\":[{\"type\":\"output_text\",\"text\":" + q + "}]}]}";
+                else body = "{\"candidates\":[{\"content\":{\"parts\":[{\"text\":" + q + "}]}}]}";
+                return new System.Net.Http.HttpResponseMessage((System.Net.HttpStatusCode)Status) { Content = new System.Net.Http.StringContent(Status == 200 ? body : "secret-key-1234567890") };
+            }
+        }
+
+        static void Click(System.Windows.Controls.Button b) { b.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent)); }
+
+        static System.Collections.Generic.IEnumerable<T> Find<T>(DependencyObject o) where T : DependencyObject
+        {
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++)
+            {
+                var c = VisualTreeHelper.GetChild(o, i);
+                if (c is T) yield return (T)c;
+                foreach (var x in Find<T>(c)) yield return x;
+            }
+        }
+
+        static async Task Translation(string dir, Action<string, bool> check)
+        {
+            var S = AppSettings.Current;
+            var fake = new Fake(); AiClient.UseFake(fake);
+            string key = "secret-key-1234567890";
+            foreach (var p in AiProvider.All) KeyStore.Delete(p.Id);
+            check("no key", !KeyStore.Has("claude"));
+            foreach (var p in AiProvider.All)
+            {
+                KeyStore.Save(p.Id, "  " + key + "\n"); S.AiProvider = p.Id;
+                fake.Answer = "ok " + p.Id;
+                check("ask " + p.Id + " " + fake.LastUrl, await AiClient.AskAsync(p, KeyStore.Load(p.Id), "hi", new byte[] { 1 }) == "ok " + p.Id && fake.LastBody.Contains("AQ=="));
+                check("key not in url/body " + p.Id, !fake.LastUrl.Contains(key) && !fake.LastBody.Contains(key));
+                foreach (int st in new[] { 400, 401, 404, 429, 500 })
+                {
+                    fake.Status = st; string m = "";
+                    try { await AiClient.TestAsync(p, key); } catch (AiException ex) { m = ex.Message; }
+                    if (m == "" || m.Contains("secret")) check("error text " + st, false);
+                }
+                fake.Status = 200;
+            }
+            S.Save();
+            check("key encrypted, masked", KeyStore.Load("claude") == key && KeyStore.Masked("claude") == "•••• 7890"
+                && !Directory.GetFiles(AppSettings.DataDir, "*", SearchOption.AllDirectories).Any(f => System.Text.Encoding.UTF8.GetString(File.ReadAllBytes(f)).Contains(key)));
+
+            var now = DateTime.UtcNow; var d = new System.Collections.Generic.Dictionary<string, DateTime> { { "a", now.AddDays(1) }, { "b", now.AddDays(7) } };
+            check("snooze", SendNotice.IsSnoozed(d, "a", now) && !SendNotice.IsSnoozed(d, "a", now.AddDays(1.01)) && SendNotice.IsSnoozed(d, "b", now.AddDays(6)) && !SendNotice.IsSnoozed(d, "b", now.AddDays(7.01))
+                && !SendNotice.IsSnoozed(d, "b", now.AddDays(-3)) && !SendNotice.IsSnoozed(d, "c", now));
+
+            // 게임 화면처럼 어두운 배경 그림
+            var dv = new DrawingVisual();
+            using (var dc = dv.RenderOpen())
+            {
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(28, 32, 48)), null, new Rect(0, 0, 900, 420));
+                Action<string, double, double, double, Brush> put = (t, x, y, z, b) => dc.DrawText(new FormattedText(t, System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, new Typeface("Segoe UI"), z, b, 1.0), new Point(x, y));
+                put("The Forgotten Temple", 60, 40, 34, Brushes.Gold);
+                put("The old gate opens only when the three seals are", 60, 120, 20, Brushes.White);
+                put("broken. Find the keeper before nightfall.", 60, 150, 20, Brushes.White);
+                dc.DrawRectangle(new SolidColorBrush(Color.FromRgb(180, 60, 50)), null, new Rect(60, 260, 220, 56));
+                put("Start Quest", 110, 272, 22, Brushes.White);
+            }
+            var r = new RenderTargetBitmap(900, 420, 96, 96, PixelFormats.Pbgra32); r.Render(dv); r.Freeze();
+            string file = Path.Combine(dir, "sample2.png"); ImageUtil.WritePng(r, file);
+            var lines = await TextReader.ReadLinesAsync(r, "auto");
+            foreach (var l in lines) Say("  " + l.Box + " " + l.Text);
+            check("boxes", lines.Count == 4 && Math.Abs(lines[0].Box.X - 62) < 8 && lines[0].Box.Y > 40 && lines[0].Box.Bottom < 90);
+
+            S.AiProvider = "gemini"; S.NoticeUntil.Clear();
+            fake.Answer = "```json\n[{\"lines\":[0],\"ko\":\"잊힌 신전\"},{\"lines\":[1,2],\"ko\":\"오래된 문은 세 개의 봉인이 모두 깨져야만 열린다. 해가 지기 전에 수호자를 찾아라.\"},{\"lines\":[3,99],\"ko\":\"퀘스트 시작\"}]\n```";
+            EditorWindow.Open(file); await Task.Delay(1200);
+            var ed = Application.Current.Windows.OfType<EditorWindow>().Last();
+            int before = fake.Count;
+            Func<string, Task<SendNotice>> notice = async n => { for (int i = 0; i < 60; i++) { await Task.Delay(100); var w = Application.Current.Windows.OfType<SendNotice>().FirstOrDefault(); if (w != null && w.IsLoaded) return w; } throw new Exception("no notice " + n); };
+            Func<SendNotice, string, System.Windows.Controls.Button> btn = (w, t) => Find<System.Windows.Controls.Button>(w).First(b => (string)b.Content == t);
+
+            var wait = notice("cancel"); Click(ed.TransBtn);
+            var sn = await wait; await Task.Delay(400); Shot(sn, Path.Combine(dir, "notice.png"));
+            Click(btn(sn, "취소")); await Task.Delay(600);
+            check("cancel sends nothing", fake.Count == before && S.NoticeUntil.Count == 0);
+
+            wait = notice("send"); Click(ed.TransBtn);
+            sn = await wait; Find<System.Windows.Controls.RadioButton>(sn).ElementAt(1).IsChecked = true;
+            Click(btn(sn, "보내기")); await Task.Delay(200);
+            Click(ed.TransBtn); Click(ed.TransBtn); await Task.Delay(2500);
+            check("one request " + (fake.Count - before), fake.Count == before + 1);
+            check("snoozed per company", S.NoticeUntil.Count == 1 && S.NoticeUntil.ContainsKey("translate:Google"));
+            Shot(ed, Path.Combine(dir, "translated.png"));
+            check("toggle", (string)ed.TransBtn.Content == "원본 보기");
+            Click(ed.TransBtn); check("toggle off", (string)ed.TransBtn.Content == "번역 보기" && fake.Count == before + 1);
+            Click(ed.TransBtn); ed.OpenText(); await Task.Delay(500);
+            check("copy translated", Application.Current.Windows.OfType<TextWindow>().Last().Box.Text.StartsWith("잊힌 신전"));
+
+            SettingsWindow.ShowConnect(); await Task.Delay(900);
+            var sw = Application.Current.Windows.OfType<SettingsWindow>().First();
+            Shot(sw, Path.Combine(dir, "connect.png"));
+            foreach (var p in AiProvider.All) KeyStore.Delete(p.Id);
+        }
+
         public static async void Run(string dir)
         {
             Directory.CreateDirectory(dir);
@@ -68,8 +173,6 @@ namespace Chalkak
                 await Task.Delay(1500);
                 var ed = Application.Current.Windows.OfType<EditorWindow>().First();
                 Shot(ed, Path.Combine(dir, "editor.png"));
-                ed.Width = ed.MinWidth; await Task.Delay(500);
-                Shot(ed, Path.Combine(dir, "editor-min.png"));
                 ed.OpenText();
                 await Task.Delay(4000);
                 var tw = Application.Current.Windows.OfType<TextWindow>().First();
@@ -82,6 +185,8 @@ namespace Chalkak
                 tw.CopyBtn.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
                 await Task.Delay(300);
                 check("copy all joined", Clipboard.GetText() == TextReader.JoinLines(tw.Box.Text));
+                App.Hotkeys = new HotkeyManager();
+                await Translation(dir, check);
             }
             catch (Exception ex) { Say(ex.ToString()); bad++; }
             Say(bad == 0 ? "ALL PASS" : "FAILED " + bad);

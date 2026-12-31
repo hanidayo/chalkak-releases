@@ -122,7 +122,7 @@ namespace Chalkak
             canvas.Children.Add(selBorder);
 
             sizeTag.Background = new SolidColorBrush(Color.FromArgb(220, 28, 28, 30));
-            sizeTag.CornerRadius = new CornerRadius(7);
+            sizeTag.CornerRadius = new CornerRadius(12);
             sizeTag.Padding = new Thickness(9, 3, 9, 3);
             sizeTag.Child = sizeText;
             canvas.Children.Add(sizeTag);
@@ -174,7 +174,7 @@ namespace Chalkak
         {
             // host 는 생성자에서 이미 설정됨
             hint.Background = new SolidColorBrush(Color.FromArgb(220, 28, 28, 30));
-            hint.CornerRadius = new CornerRadius(12);
+            hint.CornerRadius = new CornerRadius(18);
             hint.Padding = new Thickness(18, 9, 18, 9);
             hint.Child = new TextBlock
             {
@@ -197,7 +197,7 @@ namespace Chalkak
             stack.Children.Add(new TextBlock { Text = mon.Resolution + "   ·   클릭해서 캡처", Foreground = new SolidColorBrush(Color.FromArgb(200, 255, 255, 255)), FontSize = 15, Margin = new Thickness(0, 6, 0, 0), HorizontalAlignment = HorizontalAlignment.Center });
             monCard = new Border
             {
-                Width = 460, Height = 320, CornerRadius = new CornerRadius(28), Padding = new Thickness(20),
+                Width = 460, Height = 320, CornerRadius = new CornerRadius(36), Padding = new Thickness(20),
                 Background = new SolidColorBrush(Color.FromArgb(200, 28, 28, 30)), Child = stack, IsHitTestVisible = false
             };
             stack.VerticalAlignment = VerticalAlignment.Center;

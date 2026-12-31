@@ -84,6 +84,7 @@ namespace Chalkak
             DpiChanged += (s, e) => ApplyZoom();
             Closed += (s, e) =>
             {
+                closedFlag = true;
                 opened.Remove(this);
                 try { Host.Children.Remove(surface); surface.Release(); } catch { }
                 MemoryTrim.Schedule();
@@ -350,7 +351,7 @@ namespace Chalkak
                 switch (k)
                 {
                     case Key.Z: if (shift) surface.DoRedo(); else surface.DoUndo(); e.Handled = true; return;
-                    case Key.T: if (shift) break; OpenText(); e.Handled = true; return;
+                    case Key.T: if (shift) Trans_Click(null, null); else OpenText(); e.Handled = true; return;
                     case Key.Y: surface.DoRedo(); e.Handled = true; return;
                     case Key.C: if (shift) CopyAll(); else Copy_Click(null, null); e.Handled = true; return;
                     case Key.W: if (shift) CloseAll(); else Close(); e.Handled = true; return;
@@ -468,7 +469,61 @@ namespace Chalkak
                 textWindow.Show();
             }
             else textWindow.Activate();
-            textWindow.Read(bmp, region.HasValue);
+            if (surface.ShowTranslation) textWindow.ShowText(string.Join("\r\n", surface.Translation.ConvertAll(t => t.Text)), "번역한 글자예요");
+            else textWindow.Read(bmp, region.HasValue);
+        }
+
+        // ================================================================ 번역
+        bool translating, closedFlag;
+        Rect transRect;
+
+        async void Trans_Click(object sender, RoutedEventArgs e)
+        {
+            if (translating) return;                                   // 여러 번 눌러도 한 번만 보낸다
+            FinishText(true);
+            var region = surface.Marquee;
+            if (region.HasValue && (region.Value.Width < 4 || region.Value.Height < 4)) region = null;
+            Rect want = surface.PixelRect(region);
+            if (surface.Translation != null && (surface.ShowTranslation || want == transRect))
+            {
+                surface.SetTranslation(surface.Translation, !surface.ShowTranslation);
+                UpdateTransButton();
+                return;
+            }
+            var p = AiProvider.Current;
+            string key = KeyStore.Load(p.Id);
+            if (string.IsNullOrEmpty(key))
+            {
+                int r = DialogWindow.Ask("번역하려면 AI 연결이 필요해요", "설정 > 연결에서 쓸 AI를 고르고 API 키를 넣어 주세요. Claude, ChatGPT, Gemini 중에서 고를 수 있어요.",
+                    new[] { "나중에", "설정 열기" }, 1);
+                if (r == 1) SettingsWindow.ShowConnect();
+                return;
+            }
+            translating = true;
+            TransBtn.IsEnabled = false;
+            TransBtn.Content = "글자 찾는 중…";
+            try
+            {
+                var bmp = surface.Render(region);
+                var lines = await TextReader.ReadLinesAsync(bmp, AppSettings.Current.TextLanguage);
+                if (closedFlag) return;
+                if (lines.Count == 0) { Toast.Show("번역할 글자를 찾지 못했어요"); return; }
+                if (!SendNotice.Confirm(this, "translate", p.Company, bmp)) return;
+                TransBtn.Content = "번역하는 중…";
+                var blocks = await Translator.RunAsync(bmp, lines, p, key);
+                if (closedFlag) return;
+                foreach (var t in blocks) t.Box = Rect.Offset(t.Box, want.X, want.Y);
+                transRect = want;
+                surface.SetTranslation(blocks, true);
+            }
+            catch (TextReader.NoLanguageException) { if (!closedFlag) OpenText(); }
+            catch (Exception ex) { if (!closedFlag) Toast.Show("번역하지 못했어요", ex.Message, null, null, 6000); }
+            finally { translating = false; TransBtn.IsEnabled = true; if (!closedFlag) UpdateTransButton(); }
+        }
+
+        void UpdateTransButton()
+        {
+            TransBtn.Content = surface.ShowTranslation ? "원본 보기" : surface.Translation != null ? "번역 보기" : "번역 ↗";
         }
 
         void Folder_Click(object sender, RoutedEventArgs e) { ExplorerUtil.Reveal(srcPath); }

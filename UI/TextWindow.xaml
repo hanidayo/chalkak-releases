@@ -13,7 +13,7 @@
         </Grid.RowDefinitions>
 
         <DockPanel Grid.Row="0" LastChildFill="True" Margin="0,0,0,10">
-            <Border x:Name="LangHost" DockPanel.Dock="Right" CornerRadius="8" Padding="1" Background="{DynamicResource FillSoft}"/>
+            <Border x:Name="LangHost" DockPanel.Dock="Right" CornerRadius="16" Padding="2" Background="{DynamicResource FillSoft}"/>
             <TextBlock x:Name="StatusText" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextSecondary}"/>
         </DockPanel>
 
@@ -27,7 +27,7 @@
             </StackPanel>
         </Grid>
 
-        <TextBlock Grid.Row="2" Text="잘못 읽은 글자는 바로 고칠 수 있어요. 이 PC 안에서만 읽고 밖으로 보내지 않아요." FontSize="12"
+        <TextBlock Grid.Row="2" Text="잘못 읽은 글자는 바로 고칠 수 있어요. 글자 읽기는 이 PC 안에서만 해요." FontSize="12"
                    TextWrapping="Wrap" Margin="2,8,0,12" Foreground="{DynamicResource TextSecondary}"/>
 
         <DockPanel Grid.Row="3" LastChildFill="False">

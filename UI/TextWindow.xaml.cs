@@ -88,6 +88,14 @@ namespace Chalkak
             }
         }
 
+        internal void ShowText(string text, string status)
+        {
+            run++; image = null;
+            HelpPanel.Visibility = Visibility.Collapsed;
+            Box.Visibility = Visibility.Visible; Box.IsEnabled = true;
+            Box.Text = text; StatusText.Text = status;
+        }
+
         void ShowHelp(string text, bool settings)
         {
             StatusText.Text = Box.Text.Length > 0 ? "" : "글자를 읽지 못했어요";

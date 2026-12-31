@@ -25,6 +25,15 @@ namespace Chalkak
             instance.Activate();
         }
 
+        /// <summary>연결 탭을 바로 연다</summary>
+        internal static void ShowConnect()
+        {
+            lastTab = 4;
+            ShowSingleton();
+            var tabs = instance.TabHost.Child as StackPanel;
+            if (tabs != null) ((RadioButton)tabs.Children[4]).IsChecked = true;
+        }
+
         SettingsWindow()
         {
             InitializeComponent();
@@ -43,7 +52,7 @@ namespace Chalkak
         static Brush Res(string k) { return (Brush)Application.Current.FindResource(k); }
 
         static int lastTab;
-        static readonly string[] TabNames = { "일반", "캡처", "녹화", "소리", "단축키", "정보" };
+        static readonly string[] TabNames = { "일반", "캡처", "녹화", "소리", "연결", "단축키", "정보" };
 
         void Build()
         {
@@ -52,14 +61,14 @@ namespace Chalkak
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int idx = i;
-                var rb = new RadioButton { Content = TabNames[i], GroupName = group, Style = (Style)Application.Current.FindResource("SegButton"), Padding = new Thickness(16, 5, 16, 5) };
+                var rb = new RadioButton { Content = TabNames[i], GroupName = group, Style = (Style)Application.Current.FindResource("SegButton"), Padding = new Thickness(15, 6, 15, 6) };
                 rb.Checked += (s, e) => ShowTab(idx);
                 if (i == lastTab) rb.IsChecked = true;
                 sp.Children.Add(rb);
             }
-            TabHost.CornerRadius = new CornerRadius(8);
+            TabHost.CornerRadius = new CornerRadius(18);
             TabHost.Background = Res("FillSoft");
-            TabHost.Padding = new Thickness(1);
+            TabHost.Padding = new Thickness(2);
             TabHost.Child = sp;
         }
 
@@ -74,7 +83,8 @@ namespace Chalkak
                 case 1: BuildCapture(); break;
                 case 2: BuildRecord(); break;
                 case 3: BuildSound(); break;
-                case 4: BuildHotkeys(); break;
+                case 4: BuildConnect(); break;
+                case 5: BuildHotkeys(); break;
                 default: BuildAbout(); break;
             }
         }
@@ -181,6 +191,67 @@ namespace Chalkak
             Row("", test);
         }
 
+        void BuildConnect()
+        {
+            Section("사용할 AI");
+            Row("AI 선택", Segmented(S.AiProvider, AiProvider.All.Select(x => Tuple.Create(x.Name, x.Id)).ToArray(), v => { S.AiProvider = v; S.Save(); }),
+                "번역에 쓸 AI예요. 언제든 바꿀 수 있어요.");
+            Row("품질", Segmented(S.AiBest, new[] { Tuple.Create("빠르고 저렴하게", false), Tuple.Create("더 정확하게", true) }, v => { S.AiBest = v; S.Save(); }),
+                "‘더 정확하게’는 요금이 더 나오고 조금 느려요.");
+
+            Section("API 키");
+            foreach (var x in AiProvider.All) KeyRow(x);
+
+            Section("보내기 전 유의사항");
+            var again = SmallBtn("다시 켜기");
+            again.IsEnabled = S.NoticeUntil.Count > 0;
+            again.Click += (s, e) => { S.NoticeUntil.Clear(); S.Save(); again.IsEnabled = false; };
+            Row("유의사항 다시 켜기", again, "‘하루’나 ‘일주일 열지 않기’로 닫아 둔 안내를 다시 보여 줘요.");
+        }
+
+        void KeyRow(AiProvider p)
+        {
+            var status = new TextBlock { FontSize = 12, Foreground = Res("TextSecondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
+            var box = new PasswordBox { Style = (Style)Application.Current.FindResource("KeyBox"), Width = 230 };
+            var save = SmallBtn("저장"); var test = SmallBtn("연결 시험"); var del = SmallBtn("삭제"); var get = SmallBtn("키 만들기 ↗");
+            foreach (var b in new[] { save, test, del, get }) b.Margin = new Thickness(6, 0, 0, 0);
+            save.IsEnabled = false;
+            Action refresh = () =>
+            {
+                string m = KeyStore.Masked(p.Id);
+                status.Text = m == null ? "키가 없어요" : "저장된 키  " + m;
+                test.IsEnabled = del.IsEnabled = m != null;
+            };
+            box.PasswordChanged += (s, e) => save.IsEnabled = box.Password.Trim().Length > 0;
+            save.Click += (s, e) =>
+            {
+                try { KeyStore.Save(p.Id, box.Password); box.Clear(); refresh(); }
+                catch { status.Text = "키를 저장하지 못했어요."; }
+            };
+            test.Click += async (s, e) =>
+            {
+                test.IsEnabled = false; status.Text = "확인하는 중…";
+                try { await AiClient.TestAsync(p, KeyStore.Load(p.Id) ?? ""); status.Text = "연결됐어요  " + KeyStore.Masked(p.Id); }
+                catch (Exception ex) { status.Text = ex.Message; }
+                test.IsEnabled = KeyStore.Has(p.Id);
+            };
+            del.Click += (s, e) => { try { KeyStore.Delete(p.Id); refresh(); } catch { status.Text = "키를 지우지 못했어요."; } };
+            get.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(p.KeyPage) { UseShellExecute = true }); } catch { } };
+            refresh();
+
+            if (card.Children.Count > 0) card.Children.Add(new Border { Height = 1, Background = Res("Separator"), Margin = new Thickness(18, 0, 18, 0) });
+            var sp = new StackPanel { Margin = new Thickness(18, 14, 18, 14) };
+            sp.Children.Add(new TextBlock { Text = p.Name + "  ·  " + p.Company, FontWeight = FontWeights.SemiBold });
+            sp.Children.Add(new TextBlock { Text = p.Note, FontSize = 11.5, Foreground = Res("TextSecondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 9) });
+            var line = Horiz(box, save, test, del); 
+            sp.Children.Add(line);
+            var foot = new DockPanel { LastChildFill = true };
+            get.Margin = new Thickness(0, 6, 0, 0); DockPanel.SetDock(get, Dock.Right);
+            foot.Children.Add(get); foot.Children.Add(status);
+            sp.Children.Add(foot);
+            card.Children.Add(sp);
+        }
+
         void RestoreSoundChoice() { ShowTab(3); }
 
         void BuildHotkeys()
@@ -251,18 +322,18 @@ namespace Chalkak
             Root.Children.Add(new TextBlock
             {
                 Text = title, FontWeight = FontWeights.SemiBold, FontSize = 13, Foreground = Res("TextSecondary"),
-                Margin = new Thickness(6, Root.Children.Count == 0 ? 10 : 20, 0, 7)
+                Margin = new Thickness(18, Root.Children.Count == 0 ? 10 : 20, 0, 7)
             });
             card = new StackPanel();
-            var b = new Border { CornerRadius = new CornerRadius(12), Background = Res("CardBg"), Child = card, BorderBrush = Res("Separator"), BorderThickness = new Thickness(1) };
+            var b = new Border { CornerRadius = new CornerRadius(22), Background = Res("CardBg"), Child = card, Padding = new Thickness(0, 3, 0, 3) };
             Root.Children.Add(b);
         }
 
         void Row(string label, UIElement control, string desc = null, UIElement leftControl = null)
         {
             if (card.Children.Count > 0)
-                card.Children.Add(new Border { Height = 1, Background = Res("Separator"), Margin = new Thickness(16, 0, 0, 0) });
-            var g = new Grid { Margin = new Thickness(16, 11, 16, 11) };
+                card.Children.Add(new Border { Height = 1, Background = Res("Separator"), Margin = new Thickness(18, 0, 18, 0) });
+            var g = new Grid { Margin = new Thickness(18, 12, 16, 12) };
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
             var left = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
@@ -307,7 +378,7 @@ namespace Chalkak
                 rb.Checked += (s, e) => set(v);
                 sp.Children.Add(rb);
             }
-            return new Border { CornerRadius = new CornerRadius(8), Background = (Brush)Application.Current.FindResource("FillSoft"), Padding = new Thickness(1), Child = sp };
+            return new Border { CornerRadius = new CornerRadius(16), Background = (Brush)Application.Current.FindResource("FillSoft"), Padding = new Thickness(1), Child = sp };
         }
 
         static FrameworkElement TargetSeg(CaptureTarget cur, Action<CaptureTarget> set)

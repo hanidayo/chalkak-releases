@@ -12,8 +12,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 도구 모음 ===== -->
-        <Border Grid.Row="0" Background="{DynamicResource TitleBg}" BorderBrush="{DynamicResource Separator}"
-                BorderThickness="0,0,0,1" Padding="16,10,16,10">
+        <Border Grid.Row="0" Background="{DynamicResource TitleBg}" Padding="14,10,14,10">
             <StackPanel>
                 <DockPanel LastChildFill="False">
                     <StackPanel x:Name="ToolPanel" Orientation="Horizontal" DockPanel.Dock="Left">
@@ -96,14 +95,18 @@
                         <TextBlock Text="채우기" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ToggleButton x:Name="FillSwitch" Style="{StaticResource AppleSwitch}" Click="Fill_Click"/>
                     </StackPanel>
-                    <Button x:Name="TextBtn" Content="글자 복사" DockPanel.Dock="Right" Style="{StaticResource PillButton}" Padding="14,6" Click="Text_Click"
-                            ToolTip="그림 속 글자를 읽어서 복사 (Ctrl+T)&#10;‘복사할 영역 선택’으로 고른 곳이 있으면 그 부분만 읽어요"/>
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                        <Button x:Name="TextBtn" Content="글자 복사" Style="{StaticResource PillButton}" Padding="14,7" Margin="0,0,6,0" Click="Text_Click"
+                                ToolTip="그림 속 글자를 읽어서 복사 (Ctrl+T)&#10;‘복사할 영역 선택’으로 고른 곳이 있으면 그 부분만 읽어요&#10;이 PC 안에서만 처리해요"/>
+                        <Button x:Name="TransBtn" Content="번역 ↗" Style="{StaticResource PillButton}" Padding="14,7" Click="Trans_Click"
+                                ToolTip="외국어 글자 위에 한국어 번역을 덮어 보여 줘요 (Ctrl+Shift+T)&#10;↗ 그림을 설정에서 고른 AI로 보내요"/>
+                    </StackPanel>
                 </DockPanel>
             </StackPanel>
         </Border>
 
         <!-- ===== 편집 영역 ===== -->
-        <Grid Grid.Row="1" Background="{DynamicResource Canvas}">
+        <Border Grid.Row="1" Background="{DynamicResource Canvas}" CornerRadius="24" Margin="12,0" Padding="8"><Grid>
             <ScrollViewer x:Name="Scroller" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
                           PreviewMouseWheel="Scroller_Wheel" PreviewMouseDown="Scroller_MouseDown"
                           PreviewMouseUp="Scroller_MouseUp" PreviewMouseMove="Scroller_MouseMove">
@@ -116,7 +119,7 @@
 
             <Border x:Name="CropBar" VerticalAlignment="Bottom" HorizontalAlignment="Center" Margin="0,0,0,26"
                     Background="{DynamicResource PopupBg}" BorderBrush="{DynamicResource Separator}" BorderThickness="1"
-                    CornerRadius="14" Padding="10" Visibility="Collapsed">
+                    CornerRadius="24" Padding="10" Visibility="Collapsed">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.25"/>
                 </Border.Effect>
@@ -126,11 +129,10 @@
                     <Button Content="자르기 적용  (Enter)" Style="{StaticResource PrimaryButton}" Padding="16,6" Click="CropApply_Click"/>
                 </StackPanel>
             </Border>
-        </Grid>
+        </Grid></Border>
 
         <!-- ===== 상태 표시줄 ===== -->
-        <Border Grid.Row="2" Background="{DynamicResource TitleBg}" BorderBrush="{DynamicResource Separator}"
-                BorderThickness="0,1,0,0" Padding="16,7">
+        <Border Grid.Row="2" Background="{DynamicResource TitleBg}" Padding="18,8">
             <DockPanel LastChildFill="False">
                 <TextBlock x:Name="InfoText" DockPanel.Dock="Left" VerticalAlignment="Center" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
