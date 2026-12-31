@@ -146,9 +146,9 @@ namespace Chalkak
 
         static async Task<string> Claude(string exe, string dir, AiProvider p, string prompt, byte[] jpeg)
         {
-            object text = new { type = "text", text = prompt };
-            object[] content = jpeg == null ? new[] { text }
-                : new[] { new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = Convert.ToBase64String(jpeg) } }, text };
+            object ask = new { type = "text", text = prompt };
+            object[] content = jpeg == null ? new[] { ask }
+                : new[] { new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = Convert.ToBase64String(jpeg) } }, ask };
             string msg = JsonSerializer.Serialize(new
             {
                 type = "user",
