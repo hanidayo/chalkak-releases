@@ -15,12 +15,12 @@ namespace Chalkak
         int days;
 
         /// <returns>보내도 되면 true</returns>
-        public static bool Confirm(Window owner, string feature, string company, BitmapSource image)
+        public static bool Confirm(Window owner, string feature, string company, BitmapSource image, string text = null)
         {
             string key = feature + ":" + company;
             var until = AppSettings.Current.NoticeUntil;
             if (IsSnoozed(until, key, DateTime.UtcNow)) return true;
-            var w = new SendNotice(company, image) { Owner = owner };
+            var w = new SendNotice(company, image, text) { Owner = owner };
             w.ShowDialog();
             if (!w.send) return false;
             if (w.days > 0) until[key] = DateTime.UtcNow.AddDays(w.days); else until.Remove(key);
@@ -37,21 +37,22 @@ namespace Chalkak
             return t > now && t <= now.AddDays(7).AddMinutes(1);
         }
 
-        internal SendNotice(string company, BitmapSource image) : base(false, false)
+        internal SendNotice(string company, BitmapSource image, string text) : base(false, false)
         {
             ShowActivated = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Width = 400, Margin = new Thickness(28, 26, 28, 24) };
-            p.Children.Add(new TextBlock { Text = "이 그림을 " + company + "에 보냅니다", FontSize = 18, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = (text == null ? "이 그림을 " : "이 글자를 ") + company + "에 보냅니다", FontSize = 18, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(new TextBlock
             {
-                Text = "캡처에 이름, 연락처, 대화, 학생 정보가 있는지 확인해 주세요. 보낸 뒤에는 되돌릴 수 없습니다.",
+                Text = (text == null ? "" : "그림은 보내지 않고 아래 글자와 그 위치만 보내요. ") + "캡처에 이름, 연락처, 대화, 학생 정보가 있는지 확인해 주세요. 보낸 뒤에는 되돌릴 수 없습니다.",
                 TextWrapping = TextWrapping.Wrap, LineHeight = 20, Margin = new Thickness(0, 8, 0, 16), Foreground = Res("TextSecondary")
             });
             p.Children.Add(new Border
             {
                 CornerRadius = new CornerRadius(18), Background = Res("Canvas"), Padding = new Thickness(12), Height = 190,
-                Child = new Image { Source = image, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly }
+                Child = text == null ? new Image { Source = image, Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly }
+                    : (UIElement)new ScrollViewer { VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, LineHeight = 20, Margin = new Thickness(4, 2, 4, 2) } }
             });
             p.Children.Add(new TextBlock { Text = "이 안내 다시 보기", Margin = new Thickness(2, 18, 0, 8), Foreground = Res("TextSecondary") });
             var seg = new StackPanel { Orientation = Orientation.Horizontal };

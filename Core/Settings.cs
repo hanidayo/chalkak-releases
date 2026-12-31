@@ -51,6 +51,7 @@ namespace Chalkak
         public string AiProvider { get; set; } = "claude";       // claude / openai / gemini (키는 여기 저장하지 않는다)
         public string AiMode { get; set; } = "";                 // plan = 월 구독, api = API 키, 빈 값 = 자동
         public bool PersonalClaude { get; set; } = false;        // 본인 PC 전용: Claude 구독 연결
+        public bool TransWithImage { get; set; } = false;        // 번역: false = 글자만 보냄, true = 그림도 함께 보냄
         public bool AiBest { get; set; } = false;                // false = 빠르고 저렴, true = 더 정확
         public Dictionary<string, DateTime> NoticeUntil { get; set; } = new Dictionary<string, DateTime>();   // 유의사항을 닫아 둔 기한 (UTC)
 

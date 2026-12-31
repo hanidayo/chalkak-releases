@@ -126,10 +126,12 @@ namespace Chalkak
         /// <summary>키가 맞는지만 확인한다. 그림도 글자도 보내지 않고 요금도 들지 않는 목록 조회를 쓴다.</summary>
         public static Task TestAsync(AiProvider p, string key) { return Send(Make(HttpMethod.Get, p, key, "models"), p); }
 
-        /// <summary>그림(JPEG)과 글을 보내고 답 글을 받는다.</summary>
+        static object[] Parts(object image, object text) { return image == null ? new[] { text } : new[] { image, text }; }
+
+        /// <summary>글과 (있으면) 그림(JPEG)을 보내고 답 글을 받는다.</summary>
         public static async Task<string> AskAsync(AiProvider p, string key, string prompt, byte[] jpeg)
         {
-            string b64 = Convert.ToBase64String(jpeg);
+            string b64 = jpeg == null ? null : Convert.ToBase64String(jpeg);
             object body; string path;
             if (p.Id == "claude")
             {
@@ -137,9 +139,9 @@ namespace Chalkak
                 body = new
                 {
                     model = p.Model, max_tokens = 16000, output_config = new { effort = "low" },
-                    messages = new[] { new { role = "user", content = new object[] {
-                        new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = b64 } },
-                        new { type = "text", text = prompt } } } }
+                    messages = new[] { new { role = "user", content = Parts(
+                        b64 == null ? null : new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = b64 } },
+                        new { type = "text", text = prompt }) } }
                 };
             }
             else if (p.Id == "openai")
@@ -148,16 +150,16 @@ namespace Chalkak
                 body = new
                 {
                     model = p.Model, store = false, reasoning = new { effort = "low" },
-                    input = new[] { new { role = "user", content = new object[] {
-                        new { type = "input_image", image_url = "data:image/jpeg;base64," + b64, detail = "auto" },
-                        new { type = "input_text", text = prompt } } } }
+                    input = new[] { new { role = "user", content = Parts(
+                        b64 == null ? null : new { type = "input_image", image_url = "data:image/jpeg;base64," + b64, detail = "auto" },
+                        new { type = "input_text", text = prompt }) } }
                 };
             }
             else
             {
                 path = "models/" + p.Model + ":generateContent";
-                body = new { contents = new[] { new { role = "user", parts = new object[] {
-                    new { inline_data = new { mime_type = "image/jpeg", data = b64 } }, new { text = prompt } } } } };
+                body = new { contents = new[] { new { role = "user", parts = Parts(
+                    b64 == null ? null : new { inline_data = new { mime_type = "image/jpeg", data = b64 } }, new { text = prompt }) } } };
             }
             var req = Make(HttpMethod.Post, p, key, path);
             req.Content = new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");

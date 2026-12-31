@@ -507,7 +507,8 @@ namespace Chalkak
                 var lines = await TextReader.ReadLinesAsync(bmp, AppSettings.Current.TextLanguage);
                 if (closedFlag) return;
                 if (lines.Count == 0) { Toast.Show("번역할 글자를 찾지 못했어요"); return; }
-                if (!SendNotice.Confirm(this, "translate", p.Company, bmp)) return;
+                if (!(AppSettings.Current.TransWithImage ? SendNotice.Confirm(this, "translate", p.Company, bmp)
+                    : SendNotice.Confirm(this, "translate-text", p.Company, null, string.Join("\n", lines.ConvertAll(l => l.Text))))) return;
                 TransBtn.Content = "번역하는 중…";
                 var blocks = await Translator.RunAsync(bmp, lines, p);
                 if (closedFlag) return;

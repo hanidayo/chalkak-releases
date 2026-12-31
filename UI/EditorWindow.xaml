@@ -99,7 +99,7 @@
                         <Button x:Name="TextBtn" Content="글자 복사" Style="{StaticResource PillButton}" Padding="14,7" Margin="0,0,6,0" Click="Text_Click"
                                 ToolTip="그림 속 글자를 읽어서 복사 (Ctrl+T)&#10;‘복사할 영역 선택’으로 고른 곳이 있으면 그 부분만 읽어요&#10;이 PC 안에서만 처리해요"/>
                         <Button x:Name="TransBtn" Content="번역 ↗" Style="{StaticResource PillButton}" Padding="14,7" Click="Trans_Click"
-                                ToolTip="외국어 글자 위에 한국어 번역을 덮어 보여 줘요 (Ctrl+Shift+T)&#10;↗ 그림을 설정에서 고른 AI로 보내요"/>
+                                ToolTip="외국어 글자 위에 한국어 번역을 덮어 보여 줘요 (Ctrl+Shift+T)&#10;↗ 읽은 글자를 설정에서 고른 AI로 보내요"/>
                     </StackPanel>
                 </DockPanel>
             </StackPanel>

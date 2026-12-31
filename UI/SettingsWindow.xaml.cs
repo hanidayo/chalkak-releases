@@ -203,6 +203,9 @@ namespace Chalkak
             Row("품질", Segmented(S.AiBest, new[] { Tuple.Create("빠르게", false), Tuple.Create("더 정확하게", true) }, v => { S.AiBest = v; S.Save(); }),
                 p.UsePlan ? "‘더 정확하게’는 조금 느리고 구독 사용량을 더 써요." : "‘더 정확하게’는 조금 느리고 요금이 더 나와요.");
 
+            Row("그림도 함께 보내기", Switch(S.TransWithImage, v => { S.TransWithImage = v; S.Save(); }),
+                "평소에는 읽은 글자만 보내요. 게임 글꼴처럼 글자를 자꾸 잘못 읽을 때 켜면 AI가 그림을 보고 바로잡아요.");
+
             Section(p.UsePlan ? p.Name + " 구독 연결" : p.Name + " API 키");
             if (p.UsePlan) PlanRow(p); else KeyRow(p);
 

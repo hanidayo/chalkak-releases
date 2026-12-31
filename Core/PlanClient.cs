@@ -146,12 +146,13 @@ namespace Chalkak
 
         static async Task<string> Claude(string exe, string dir, AiProvider p, string prompt, byte[] jpeg)
         {
+            object text = new { type = "text", text = prompt };
+            object[] content = jpeg == null ? new[] { text }
+                : new[] { new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = Convert.ToBase64String(jpeg) } }, text };
             string msg = JsonSerializer.Serialize(new
             {
                 type = "user",
-                message = new { role = "user", content = new object[] {
-                    new { type = "image", source = new { type = "base64", media_type = "image/jpeg", data = Convert.ToBase64String(jpeg) } },
-                    new { type = "text", text = prompt } } }
+                message = new { role = "user", content }
             }) + "\n";
             var r = await Run(exe, new[] { "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--safe-mode", "--strict-mcp-config",
                 "--tools", "", "--disable-slash-commands", "--no-session-persistence", "--model", AppSettings.Current.AiBest ? "sonnet" : "haiku", "--effort", "low",
@@ -178,10 +179,12 @@ namespace Chalkak
 
         static async Task<string> Codex(string exe, string dir, AiProvider p, string prompt, byte[] jpeg)
         {
-            File.WriteAllBytes(Path.Combine(dir, "capture.jpg"), jpeg);
-            var r = await Run(exe, new[] { "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never",
+            var args = new List<string> { "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--sandbox", "read-only", "--color", "never",
                 "-c", "features.shell_tool=false", "-c", "features.unified_exec=false", "-c", "model_reasoning_effort=low", "-m", p.Model,
-                "-o", "answer.txt", "--image", "capture.jpg", "-" }, dir, prompt, 150).ConfigureAwait(false);
+                "-o", "answer.txt" };
+            if (jpeg != null) { File.WriteAllBytes(Path.Combine(dir, "capture.jpg"), jpeg); args.Add("--image"); args.Add("capture.jpg"); }
+            args.Add("-");
+            var r = await Run(exe, args, dir, prompt, 150).ConfigureAwait(false);
             string f = Path.Combine(dir, "answer.txt");
             string answer = r.Code == 0 ? (File.Exists(f) ? File.ReadAllText(f) : r.Out) : "";
             if (!string.IsNullOrWhiteSpace(answer)) return answer;
