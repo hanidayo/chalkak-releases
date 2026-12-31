@@ -61,14 +61,14 @@ namespace Chalkak
             for (int i = 0; i < TabNames.Length; i++)
             {
                 int idx = i;
-                var rb = new RadioButton { Content = TabNames[i], GroupName = group, Style = (Style)Application.Current.FindResource("SegButton"), Padding = new Thickness(15, 6, 15, 6) };
+                var rb = new RadioButton { Content = TabNames[i], GroupName = group, Style = (Style)Application.Current.FindResource("TabButton"), Padding = new Thickness(16, 7, 16, 7) };
                 rb.Checked += (s, e) => ShowTab(idx);
                 if (i == lastTab) rb.IsChecked = true;
                 sp.Children.Add(rb);
             }
-            TabHost.CornerRadius = new CornerRadius(18);
-            TabHost.Background = Res("FillSoft");
-            TabHost.Padding = new Thickness(2);
+            TabHost.CornerRadius = new CornerRadius(21);
+            TabHost.Background = Res("CardBg");
+            TabHost.Padding = new Thickness(4);
             TabHost.Child = sp;
         }
 
@@ -325,7 +325,7 @@ namespace Chalkak
                 Margin = new Thickness(18, Root.Children.Count == 0 ? 10 : 20, 0, 7)
             });
             card = new StackPanel();
-            var b = new Border { CornerRadius = new CornerRadius(22), Background = Res("CardBg"), Child = card, Padding = new Thickness(0, 3, 0, 3) };
+            var b = new Border { Style = (Style)Application.Current.FindResource("PuffCard"), Child = card, Padding = new Thickness(0, 4, 0, 1) };
             Root.Children.Add(b);
         }
 
@@ -378,7 +378,7 @@ namespace Chalkak
                 rb.Checked += (s, e) => set(v);
                 sp.Children.Add(rb);
             }
-            return new Border { CornerRadius = new CornerRadius(16), Background = (Brush)Application.Current.FindResource("FillSoft"), Padding = new Thickness(1), Child = sp };
+            return new Border { CornerRadius = new CornerRadius(18), Background = (Brush)Application.Current.FindResource("FillSoft"), Padding = new Thickness(3), Child = sp };
         }
 
         static FrameworkElement TargetSeg(CaptureTarget cur, Action<CaptureTarget> set)

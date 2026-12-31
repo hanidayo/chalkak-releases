@@ -42,7 +42,7 @@ namespace Chalkak
             ShowActivated = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Width = 400, Margin = new Thickness(28, 26, 28, 24) };
-            p.Children.Add(new TextBlock { Text = "이 그림을 " + company + "에 보냅니다", FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = "이 그림을 " + company + "에 보냅니다", FontSize = 18, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(new TextBlock
             {
                 Text = "캡처에 이름, 연락처, 대화, 학생 정보가 있는지 확인해 주세요. 보낸 뒤에는 되돌릴 수 없습니다.",
@@ -62,7 +62,7 @@ namespace Chalkak
                 rb.Checked += (s, e) => days = d;
                 seg.Children.Add(rb);
             }
-            p.Children.Add(new Border { CornerRadius = new CornerRadius(17), Background = Res("FillSoft"), Padding = new Thickness(2), HorizontalAlignment = HorizontalAlignment.Left, Child = seg });
+            p.Children.Add(new Border { CornerRadius = new CornerRadius(19), Background = Res("FillSoft"), Padding = new Thickness(3), HorizontalAlignment = HorizontalAlignment.Left, Child = seg });
             var row = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 24, 0, 0) };
             var no = new Button { Content = "취소", Style = (Style)Application.Current.FindResource("PillButton"), Padding = new Thickness(22, 8, 22, 8), IsCancel = true };
             var yes = new Button { Content = "보내기", Style = (Style)Application.Current.FindResource("PrimaryButton"), Padding = new Thickness(24, 8, 24, 8), Margin = new Thickness(8, 0, 0, 0) };

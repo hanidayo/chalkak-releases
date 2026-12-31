@@ -23,7 +23,7 @@
         </Grid>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                      Background="{DynamicResource Canvas}">
+                      Background="{DynamicResource WindowBg}">
             <ItemsControl x:Name="GroupList" Margin="18,14,18,20">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -32,9 +32,9 @@
                                 <TextBlock Text="{Binding HeaderText}" FontWeight="SemiBold" VerticalAlignment="Center"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                                     <Button Content="{Binding ToggleText}" Tag="{Binding}" Click="ToggleGroup_Click"
-                                            Style="{StaticResource PillButton}" Padding="12,4" Margin="0,0,6,0"/>
+                                            Style="{StaticResource PillOnBg}" Padding="12,4" Margin="0,0,6,0"/>
                                     <Button Content="그룹 전체 선택" Tag="{Binding}" Click="SelectGroup_Click"
-                                            Style="{StaticResource PillButton}" Padding="12,4"/>
+                                            Style="{StaticResource PillOnBg}" Padding="12,4"/>
                                 </StackPanel>
                             </Grid>
                             <ItemsControl ItemsSource="{Binding Visible}">
@@ -93,12 +93,12 @@
             </Grid.ColumnDefinitions>
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="StatusText" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,0"/>
-                <Button Content="전체 선택" Style="{StaticResource PillButton}" Padding="12,6" Margin="0,0,6,0" Click="SelectAll_Click"/>
-                <Button Content="전체 해제" Style="{StaticResource PillButton}" Padding="12,6" Click="SelectNone_Click"/>
+                <Button Content="전체 선택" Style="{StaticResource PillOnBg}" Padding="12,6" Margin="0,0,6,0" Click="SelectAll_Click"/>
+                <Button Content="전체 해제" Style="{StaticResource PillOnBg}" Padding="12,6" Click="SelectNone_Click"/>
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock x:Name="ResultText" VerticalAlignment="Center" Margin="0,0,14,0" Foreground="{DynamicResource TextSecondary}"/>
-                <Button x:Name="FolderBtn" Content="폴더 열기" Style="{StaticResource PillButton}" Padding="14,8" Margin="0,0,8,0"
+                <Button x:Name="FolderBtn" Content="폴더 열기" Style="{StaticResource PillOnBg}" Padding="14,8" Margin="0,0,8,0"
                         Click="Folder_Click" Visibility="Collapsed"/>
                 <Button x:Name="SaveBtn" Content="선택한 사진 저장" Style="{StaticResource PrimaryButton}" Padding="20,8" Click="Save_Click"/>
             </StackPanel>

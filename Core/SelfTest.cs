@@ -137,6 +137,10 @@ namespace Chalkak
             SettingsWindow.ShowConnect(); await Task.Delay(900);
             var sw = Application.Current.Windows.OfType<SettingsWindow>().First();
             Shot(sw, Path.Combine(dir, "connect.png"));
+            ((System.Windows.Controls.RadioButton)((System.Windows.Controls.StackPanel)sw.TabHost.Child).Children[0]).IsChecked = true;
+            await Task.Delay(400); Shot(sw, Path.Combine(dir, "general.png"));
+            Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary { Source = new Uri("Themes/Dark.xaml", UriKind.Relative) };
+            await Task.Delay(500); Shot(ed, Path.Combine(dir, "dark.png"));
             foreach (var p in AiProvider.All) KeyStore.Delete(p.Id);
         }
 

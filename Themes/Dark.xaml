@@ -1,23 +1,32 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <SolidColorBrush x:Key="WindowBg" Color="#1E1E20"/>
-    <SolidColorBrush x:Key="TitleBg" Color="#1E1E20"/>
-    <SolidColorBrush x:Key="CardBg" Color="#2C2C2E"/>
-    <SolidColorBrush x:Key="PopupBg" Color="#F2262628"/>
-    <SolidColorBrush x:Key="TextPrimary" Color="#F5F5F7"/>
-    <SolidColorBrush x:Key="TextSecondary" Color="#A1A1A6"/>
-    <SolidColorBrush x:Key="TextTertiary" Color="#636366"/>
-    <SolidColorBrush x:Key="Separator" Color="#3A3A3C"/>
-    <SolidColorBrush x:Key="FillSoft" Color="#1FFFFFFF"/>
-    <SolidColorBrush x:Key="FillHover" Color="#2EFFFFFF"/>
-    <SolidColorBrush x:Key="FillPress" Color="#3DFFFFFF"/>
-    <SolidColorBrush x:Key="Accent" Color="#0A84FF"/>
-    <SolidColorBrush x:Key="AccentHover" Color="#3395FF"/>
+    <SolidColorBrush x:Key="WindowBg" Color="#151B26"/>
+    <SolidColorBrush x:Key="TitleBg" Color="#151B26"/>
+    <SolidColorBrush x:Key="CardBg" Color="#202938"/>
+    <SolidColorBrush x:Key="PopupBg" Color="#202938"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#F1F5FB"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#A9B7CA"/>
+    <SolidColorBrush x:Key="TextTertiary" Color="#6C7C93"/>
+    <SolidColorBrush x:Key="Separator" Color="#2E394B"/>
+    <SolidColorBrush x:Key="FillSoft" Color="#2D384B"/>
+    <SolidColorBrush x:Key="FillHover" Color="#38455B"/>
+    <SolidColorBrush x:Key="FillPress" Color="#43526B"/>
+    <SolidColorBrush x:Key="Accent" Color="#2A7FD4"/>
+    <SolidColorBrush x:Key="AccentHover" Color="#3A8EE2"/>
     <SolidColorBrush x:Key="AccentSoft" Color="#330A84FF"/>
     <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
-    <SolidColorBrush x:Key="Danger" Color="#FF453A"/>
-    <SolidColorBrush x:Key="Success" Color="#30D158"/>
-    <SolidColorBrush x:Key="Canvas" Color="#141416"/>
-    <SolidColorBrush x:Key="SwitchOff" Color="#48484A"/>
-    <SolidColorBrush x:Key="MenuHover" Color="#0A84FF"/>
+    <SolidColorBrush x:Key="Danger" Color="#FF7A6E"/>
+    <SolidColorBrush x:Key="Success" Color="#2FB36C"/>
+    <SolidColorBrush x:Key="Canvas" Color="#0F141D"/>
+    <SolidColorBrush x:Key="SwitchOff" Color="#43526B"/>
+    <SolidColorBrush x:Key="MenuHover" Color="#234A75"/>
+    <SolidColorBrush x:Key="AccentLip" Color="#1D64AC"/>
+    <SolidColorBrush x:Key="Lip" Color="#232D3E"/>
+    <SolidColorBrush x:Key="LipOnBg" Color="#1A2230"/>
+    <SolidColorBrush x:Key="CardLip" Color="#1B2331"/>
+    <SolidColorBrush x:Key="Tint" Color="#234A75"/>
+    <SolidColorBrush x:Key="TintLip" Color="#1B3B5F"/>
+    <SolidColorBrush x:Key="TintInk" Color="#CFE4FB"/>
+    <SolidColorBrush x:Key="Track" Color="#43526B"/>
+    <SolidColorBrush x:Key="InkButton" Color="#DCE6F3"/>
 </ResourceDictionary>

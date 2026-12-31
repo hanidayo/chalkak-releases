@@ -4,7 +4,7 @@
         xmlns:local="clr-namespace:Chalkak"
         Title="글자 복사" Width="520" Height="560" MinWidth="440" MinHeight="340"
         WindowStartupLocation="CenterOwner" ShowMinimize="False" ShowInTaskbar="False">
-    <Grid Margin="20,12,20,18">
+    <Border Style="{StaticResource PuffCard}" Margin="14,4,14,14" Padding="18,14,18,12"><Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
@@ -38,5 +38,5 @@
             </StackPanel>
             <Button x:Name="CopyBtn" Content="전체 복사" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Padding="20,7" Click="Copy_Click"/>
         </DockPanel>
-    </Grid>
+    </Grid></Border>
 </local:ChromeWindow>
