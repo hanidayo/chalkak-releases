@@ -42,7 +42,7 @@ namespace Chalkak
             ShowActivated = true;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             var p = new StackPanel { Width = 400, Margin = new Thickness(28, 26, 28, 24) };
-            p.Children.Add(new TextBlock { Text = "이 그림을 " + company + "(으)로 보냅니다", FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            p.Children.Add(new TextBlock { Text = "이 그림을 " + company + "에 보냅니다", FontSize = 17, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             p.Children.Add(new TextBlock
             {
                 Text = "캡처에 이름, 연락처, 대화, 학생 정보가 있는지 확인해 주세요. 보낸 뒤에는 되돌릴 수 없습니다.",
