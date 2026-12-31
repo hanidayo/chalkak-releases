@@ -27,11 +27,13 @@ jobs:
           Remove-Item -Recurse obj
           dotnet build Chalkak.csproj -c Release -p:SelfTest=true -o out/test
           if ($LASTEXITCODE) { exit 1 }
+      - name: AI tools
+        run: npm install -g @anthropic-ai/claude-code @openai/codex
       - name: Self test
         shell: pwsh
         run: |
           $p = Start-Process out/test/Chalkak.exe -ArgumentList '--selftest', "$pwd\result" -PassThru
-          if (!$p.WaitForExit(120000)) { $p.Kill(); Write-Host 'TIMEOUT' }
+          if (!$p.WaitForExit(240000)) { $p.Kill(); Write-Host 'TIMEOUT' }
           [Console]::OutputEncoding = [Text.Encoding]::UTF8
           Get-Content result/log.txt -Encoding utf8
           foreach ($f in Get-ChildItem result/*.png -Exclude sample*.png) {

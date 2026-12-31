@@ -62,6 +62,48 @@ namespace Chalkak
             }
         }
 
+        static async Task Plan(string dir, Action<string, bool> check, BitmapSource img, System.Collections.Generic.List<TextReader.Line> lines)
+        {
+            var S = AppSettings.Current; var claude = AiProvider.Get("claude"); var codex = AiProvider.Get("openai");
+            S.PersonalClaude = false; S.AiMode = "plan";
+            check("claude plan hidden in public build", !claude.UsePlan && codex.UsePlan && !AiProvider.Get("gemini").UsePlan);
+            S.PersonalClaude = true; S.AiMode = "";
+            check("existing key keeps api", !claude.UsePlan);
+            S.AiMode = "plan";
+            // 실제 프로그램 (로그인 안 된 상태)
+            foreach (var p in new[] { claude, codex })
+            {
+                var st = await PlanClient.CheckAsync(p); string m = "";
+                try { await PlanClient.AskAsync(p, "hi", AiClient.ToJpeg(img)); } catch (AiException ex) { m = ex.Message; }
+                check("real " + p.Id + ": " + PlanClient.Find(p) + " " + st + " / " + m, st == PlanClient.State.SignedOut && m.Contains("로그인이 필요"));
+            }
+            // 가짜 프로그램 (성공)
+            string bin = Path.Combine(dir, "fake bin"); Directory.CreateDirectory(bin);
+            File.WriteAllText(Path.Combine(bin, "fake.js"), @"
+const fs=require('fs');const a=process.argv.slice(2);const inp=(a[0]=='auth'||a[0]=='login')?'':fs.readFileSync(0,'utf8');
+fs.writeFileSync(__dirname+'/last.json',JSON.stringify({a,inp:inp.slice(-3000),cwd:fs.readdirSync('.'),key:process.env.ANTHROPIC_API_KEY||''}));
+const ko=JSON.stringify([{lines:[0],ko:'잊힌 신전'}]);
+if(a[0]=='auth')console.log(JSON.stringify({loggedIn:true,authMethod:'claude.ai'}));
+else if(a[0]=='login')console.error('Logged in using ChatGPT');
+else if(a[0]=='exec')fs.writeFileSync(a[a.indexOf('-o')+1],ko);
+else console.log(JSON.stringify({type:'result',is_error:false,result:ko}));");
+            foreach (var n in new[] { "claude", "codex" }) File.WriteAllText(Path.Combine(bin, n + ".cmd"), "@node \"%~dp0fake.js\" %*\r\n");
+            PlanClient.TestDir = bin; Environment.SetEnvironmentVariable("ANTHROPIC_API_KEY", "must-not-leak");
+            foreach (var p in new[] { claude, codex })
+            {
+                var st = await PlanClient.CheckAsync(p);
+                var b = await Translator.RunAsync(img, lines, p);
+                string last = File.ReadAllText(Path.Combine(bin, "last.json"));
+                Say("  " + last.Substring(0, 520));
+                check("fake " + p.Id, st == PlanClient.State.Ready && b.Count == 1 && b[0].Text == "잊힌 신전" && last.Contains("Forgotten Temple") && !last.Contains("must-not-leak"));
+            }
+            check("temp cleaned", !Directory.EnumerateFileSystemEntries(Path.Combine(AppSettings.TempRoot, "ai")).Any());
+            S.AiProvider = "claude"; SettingsWindow.ShowConnect(); await Task.Delay(2500);
+            var sw = Application.Current.Windows.OfType<SettingsWindow>().First();
+            Shot(sw, Path.Combine(dir, "plan.png")); sw.Close();
+            PlanClient.TestDir = null; S.PersonalClaude = false;
+        }
+
         static async Task Translation(string dir, Action<string, bool> check)
         {
             var S = AppSettings.Current;
@@ -109,7 +151,8 @@ namespace Chalkak
             foreach (var l in lines) Say("  " + l.Box + " " + l.Text);
             check("boxes", lines.Count == 4 && Math.Abs(lines[0].Box.X - 62) < 8 && lines[0].Box.Y > 40 && lines[0].Box.Bottom < 90);
 
-            S.AiProvider = "gemini"; S.NoticeUntil.Clear();
+            await Plan(dir, check, r, lines);
+            S.AiProvider = "gemini"; S.AiMode = ""; S.NoticeUntil.Clear();
             fake.Answer = "```json\n[{\"lines\":[0],\"ko\":\"잊힌 신전\"},{\"lines\":[1,2],\"ko\":\"오래된 문은 세 개의 봉인이 모두 깨져야만 열린다. 해가 지기 전에 수호자를 찾아라.\"},{\"lines\":[3,99],\"ko\":\"퀘스트 시작\"}]\n```";
             EditorWindow.Open(file); await Task.Delay(1200);
             var ed = Application.Current.Windows.OfType<EditorWindow>().Last();

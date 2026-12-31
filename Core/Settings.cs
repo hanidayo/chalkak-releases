@@ -49,6 +49,8 @@ namespace Chalkak
         public bool TextJoinLines { get; set; } = false;         // 글자 복사: 줄바꿈 없이 한 줄로 복사
 
         public string AiProvider { get; set; } = "claude";       // claude / openai / gemini (키는 여기 저장하지 않는다)
+        public string AiMode { get; set; } = "";                 // plan = 월 구독, api = API 키, 빈 값 = 자동
+        public bool PersonalClaude { get; set; } = false;        // 본인 PC 전용: Claude 구독 연결
         public bool AiBest { get; set; } = false;                // false = 빠르고 저렴, true = 더 정확
         public Dictionary<string, DateTime> NoticeUntil { get; set; } = new Dictionary<string, DateTime>();   // 유의사항을 닫아 둔 기한 (UTC)
 

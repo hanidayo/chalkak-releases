@@ -193,20 +193,63 @@ namespace Chalkak
 
         void BuildConnect()
         {
+            var p = AiProvider.Current;
             Section("사용할 AI");
-            Row("AI 선택", Segmented(S.AiProvider, AiProvider.All.Select(x => Tuple.Create(x.Name, x.Id)).ToArray(), v => { S.AiProvider = v; S.Save(); }),
+            Row("AI 선택", Segmented(S.AiProvider, AiProvider.All.Select(x => Tuple.Create(x.Name, x.Id)).ToArray(), v => { S.AiProvider = v; S.Save(); RefreshConnect(); }),
                 "번역에 쓸 AI예요. 언제든 바꿀 수 있어요.");
-            Row("품질", Segmented(S.AiBest, new[] { Tuple.Create("빠르고 저렴하게", false), Tuple.Create("더 정확하게", true) }, v => { S.AiBest = v; S.Save(); }),
-                "‘더 정확하게’는 요금이 더 나오고 조금 느려요.");
+            if (p.PlanAllowed)
+                Row("연결 방식", Segmented(p.UsePlan, new[] { Tuple.Create("월 구독", true), Tuple.Create("API 키", false) }, v => { S.AiMode = v ? "plan" : "api"; S.Save(); RefreshConnect(); }),
+                    p.UsePlan ? "쓰고 있는 " + p.Name + " 구독의 사용량 안에서 번역해요." : "API 키로 쓴 만큼 요금을 내요.");
+            Row("품질", Segmented(S.AiBest, new[] { Tuple.Create("빠르게", false), Tuple.Create("더 정확하게", true) }, v => { S.AiBest = v; S.Save(); }),
+                p.UsePlan ? "‘더 정확하게’는 조금 느리고 구독 사용량을 더 써요." : "‘더 정확하게’는 조금 느리고 요금이 더 나와요.");
 
-            Section("API 키");
-            foreach (var x in AiProvider.All) KeyRow(x);
+            Section(p.UsePlan ? p.Name + " 구독 연결" : p.Name + " API 키");
+            if (p.UsePlan) PlanRow(p); else KeyRow(p);
 
             Section("보내기 전 유의사항");
             var again = SmallBtn("다시 켜기");
             again.IsEnabled = S.NoticeUntil.Count > 0;
             again.Click += (s, e) => { S.NoticeUntil.Clear(); S.Save(); again.IsEnabled = false; };
             Row("유의사항 다시 켜기", again, "‘하루’나 ‘일주일 열지 않기’로 닫아 둔 안내를 다시 보여 줘요.");
+        }
+
+        void RefreshConnect() { Dispatcher.BeginInvoke(new Action(() => { if (lastTab == 4) ShowTab(4); })); }
+
+        void PlanRow(AiProvider p)
+        {
+            string tool = PlanClient.ToolName(p);
+            var status = new TextBlock { Text = "확인하는 중…", TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold };
+            var sp = new StackPanel { Margin = new Thickness(18, 14, 18, 14) };
+            sp.Children.Add(status);
+            sp.Children.Add(new TextBlock
+            {
+                Text = "이 PC에 설치된 " + tool + "(" + p.Company + " 공식 프로그램)를 통해 써요. 로그인은 " + tool + "가 직접 하고, 찰칵은 로그인 정보를 보거나 저장하지 않아요.",
+                FontSize = 11.5, Foreground = Res("TextSecondary"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 11)
+            });
+            var guide = SmallBtn(tool + " 설치 안내 ↗"); var login = SmallBtn("로그인"); var again = SmallBtn("상태 확인");
+            login.Margin = again.Margin = new Thickness(0, 0, 6, 0);
+            login.IsEnabled = false;
+            sp.Children.Add(Horiz(again, login, guide));
+            card.Children.Add(sp);
+            Func<System.Threading.Tasks.Task> check = async () =>
+            {
+                again.IsEnabled = false; status.Text = "확인하는 중…";
+                try
+                {
+                    var st = await PlanClient.CheckAsync(p);
+                    login.IsEnabled = st != PlanClient.State.NotInstalled;
+                    status.Text = st == PlanClient.State.Ready ? "구독으로 연결됐어요"
+                        : st == PlanClient.State.SignedOut ? tool + " 로그인이 필요해요"
+                        : st == PlanClient.State.NotPlan ? tool + "가 구독이 아닌 다른 방식으로 로그인되어 있어요. 구독 계정으로 다시 로그인해 주세요."
+                        : tool + "를 먼저 설치해 주세요";
+                }
+                catch (Exception ex) { status.Text = ex is AiException ? ex.Message : tool + " 상태를 확인하지 못했어요"; login.IsEnabled = true; }
+                again.IsEnabled = true;
+            };
+            again.Click += async (s, e) => await check();
+            login.Click += (s, e) => { try { PlanClient.OpenLogin(p); status.Text = "열린 창에서 로그인을 마친 뒤 ‘상태 확인’을 눌러 주세요."; } catch { status.Text = "로그인 창을 열지 못했어요."; } };
+            guide.Click += (s, e) => { try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(PlanClient.GuidePage(p)) { UseShellExecute = true }); } catch { } };
+            var _ = check();
         }
 
         void KeyRow(AiProvider p)

@@ -32,10 +32,10 @@ namespace Chalkak
             return sb.ToString();
         }
 
-        public static async Task<List<TransBlock>> RunAsync(BitmapSource image, List<TextReader.Line> lines, AiProvider p, string key)
+        public static async Task<List<TransBlock>> RunAsync(BitmapSource image, List<TextReader.Line> lines, AiProvider p)
         {
             string prompt = Prompt(lines);
-            string answer = await Task.Run(() => AiClient.AskAsync(p, key, prompt, AiClient.ToJpeg(image)));
+            string answer = await Task.Run(() => p.AskAsync(prompt, AiClient.ToJpeg(image)));
             var blocks = Parse(answer, lines);
             if (blocks.Count == 0) throw new AiException("번역할 외국어 글자가 없어요.");
             await Task.Run(() => PickColors(image, blocks));

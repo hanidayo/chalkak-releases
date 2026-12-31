@@ -42,6 +42,9 @@ namespace Chalkak
             };
 
             AppSettings.Load();
+#if CHALKAK_PERSONAL
+            if (!AppSettings.Current.PersonalClaude) { AppSettings.Current.PersonalClaude = true; AppSettings.Current.Save(); }   // 배포판으로 업데이트해도 유지된다
+#endif
             ThemeManager.Apply();
             ThemeManager.Watch();
 

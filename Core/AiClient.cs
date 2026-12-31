@@ -29,6 +29,26 @@ namespace Chalkak
 
         public static AiProvider Get(string id) { return All.FirstOrDefault(p => p.Id == id) ?? All[0]; }
         public static AiProvider Current { get { return Get(AppSettings.Current.AiProvider); } }
+        /// <summary>월 구독으로 쓸 수 있는 서비스인지. Claude 는 Anthropic 약관상 배포판에서 구독 연결을 제공할 수 없어 본인 PC 에서만 켠다.</summary>
+        public bool PlanAllowed { get { return Id == "openai" || (Id == "claude" && AppSettings.Current.PersonalClaude); } }
+        public bool UsePlan
+        {
+            get
+            {
+                if (!PlanAllowed) return false;
+                string m = AppSettings.Current.AiMode;
+                return m == "plan" || (m != "api" && !KeyStore.Has(Id));      // 고른 적이 없으면: 이미 키를 넣어 둔 사람은 그대로 API
+            }
+        }
+
+        public Task<string> AskAsync(string prompt, byte[] jpeg)
+        {
+            if (UsePlan) return PlanClient.AskAsync(this, prompt, jpeg);
+            string key = KeyStore.Load(Id);
+            if (string.IsNullOrEmpty(key)) throw new AiException("API 키가 없어요. 설정 > 연결을 확인해 주세요.");
+            return AiClient.AskAsync(this, key, prompt, jpeg);
+        }
+
         public string Model { get { return AppSettings.Current.AiBest ? BestModel : FastModel; } }
     }
 

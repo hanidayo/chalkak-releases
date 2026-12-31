@@ -491,10 +491,9 @@ namespace Chalkak
                 return;
             }
             var p = AiProvider.Current;
-            string key = KeyStore.Load(p.Id);
-            if (string.IsNullOrEmpty(key))
+            if (p.UsePlan ? PlanClient.Find(p) == null : !KeyStore.Has(p.Id))
             {
-                int r = DialogWindow.Ask("번역하려면 AI 연결이 필요해요", "설정 > 연결에서 쓸 AI를 고르고 API 키를 넣어 주세요. Claude, ChatGPT, Gemini 중에서 고를 수 있어요.",
+                int r = DialogWindow.Ask("번역하려면 AI 연결이 필요해요", "설정 > 연결에서 쓸 AI를 고르고 연결해 주세요. Claude, ChatGPT, Gemini 중에서 고를 수 있어요.",
                     new[] { "나중에", "설정 열기" }, 1);
                 if (r == 1) SettingsWindow.ShowConnect();
                 return;
@@ -510,7 +509,7 @@ namespace Chalkak
                 if (lines.Count == 0) { Toast.Show("번역할 글자를 찾지 못했어요"); return; }
                 if (!SendNotice.Confirm(this, "translate", p.Company, bmp)) return;
                 TransBtn.Content = "번역하는 중…";
-                var blocks = await Translator.RunAsync(bmp, lines, p, key);
+                var blocks = await Translator.RunAsync(bmp, lines, p);
                 if (closedFlag) return;
                 foreach (var t in blocks) t.Box = Rect.Offset(t.Box, want.X, want.Y);
                 transRect = want;
