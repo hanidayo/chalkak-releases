@@ -181,7 +181,7 @@ namespace Chalkak
             Row("", test);
         }
 
-        void RestoreSoundChoice() { ShowTab(2); }
+        void RestoreSoundChoice() { ShowTab(3); }
 
         void BuildHotkeys()
         {

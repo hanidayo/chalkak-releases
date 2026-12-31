@@ -96,6 +96,8 @@
                         <TextBlock Text="채우기" Foreground="{DynamicResource TextSecondary}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <ToggleButton x:Name="FillSwitch" Style="{StaticResource AppleSwitch}" Click="Fill_Click"/>
                     </StackPanel>
+                    <Button x:Name="TextBtn" Content="글자 복사" DockPanel.Dock="Right" Style="{StaticResource PillButton}" Padding="14,6" Click="Text_Click"
+                            ToolTip="그림 속 글자를 읽어서 복사 (Ctrl+T)&#10;‘복사할 영역 선택’으로 고른 곳이 있으면 그 부분만 읽어요"/>
                 </DockPanel>
             </StackPanel>
         </Border>

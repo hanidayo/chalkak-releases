@@ -45,6 +45,9 @@ namespace Chalkak
             ThemeManager.Apply();
             ThemeManager.Watch();
 
+#if CHALKAK_TEST
+            if (e.Args.Length == 2 && e.Args[0] == "--selftest") { ShutdownMode = ShutdownMode.OnExplicitShutdown; SelfTest.Run(e.Args[1]); return; }
+#endif
             Hotkeys = new HotkeyManager();
             Hotkeys.Pressed += action => Dispatcher.BeginInvoke(new Action(() => CaptureService.Dispatch(action)));
             Hotkeys.ReloadAll();

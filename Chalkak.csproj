@@ -6,6 +6,7 @@
     <TargetFramework Condition="'$(NoShare)' != 'true'">net8.0-windows10.0.19041.0</TargetFramework>
     <TargetFramework Condition="'$(NoShare)' == 'true'">net8.0-windows</TargetFramework>
     <DefineConstants Condition="'$(NoShare)' != 'true'">$(DefineConstants);CHALKAK_SHARE</DefineConstants>
+    <DefineConstants Condition="'$(SelfTest)' == 'true'">$(DefineConstants);CHALKAK_TEST</DefineConstants>
     <UseWPF>true</UseWPF>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>disable</Nullable>

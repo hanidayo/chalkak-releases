@@ -45,6 +45,9 @@ namespace Chalkak
         public int RecordMaxSec { get; set; } = 120;             // 10~120
         public int RecordCountdown { get; set; } = 3;            // 시작 전 카운트다운(초), 0 = 바로 시작
 
+        public string TextLanguage { get; set; } = "auto";       // 글자 복사: auto 또는 언어 태그(ko, en-US …)
+        public bool TextJoinLines { get; set; } = false;         // 글자 복사: 줄바꿈 없이 한 줄로 복사
+
         public bool AutoStart { get; set; } = false;
         public bool CloseToTray { get; set; } = true;
         public bool FirstRunDone { get; set; } = false;

@@ -1,0 +1,41 @@
+name: check
+on:
+  push:
+    branches: [smart-capture]
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Korean OCR
+        continue-on-error: true
+        timeout-minutes: 12
+        shell: powershell
+        run: Get-WindowsCapability -Online -Name 'Language.OCR*ko-KR*' | Add-WindowsCapability -Online
+      - name: Build release variants
+        shell: pwsh
+        run: |
+          dotnet build Chalkak.csproj -c Release -o out/rel
+          if ($LASTEXITCODE) { exit 1 }
+          dotnet build Chalkak.csproj -c Release -p:NoShare=true -o out/noshare
+          if ($LASTEXITCODE) { exit 1 }
+          Remove-Item -Recurse obj
+          dotnet build Chalkak.csproj -c Release -p:SelfTest=true -o out/test
+          if ($LASTEXITCODE) { exit 1 }
+      - name: Self test
+        shell: pwsh
+        run: |
+          $p = Start-Process out/test/Chalkak.exe -ArgumentList '--selftest', "$pwd\result" -PassThru
+          if (!$p.WaitForExit(120000)) { $p.Kill(); Write-Host 'TIMEOUT' }
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          Get-Content result/log.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: result
+          path: result

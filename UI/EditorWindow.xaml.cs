@@ -350,6 +350,7 @@ namespace Chalkak
                 switch (k)
                 {
                     case Key.Z: if (shift) surface.DoRedo(); else surface.DoUndo(); e.Handled = true; return;
+                    case Key.T: if (shift) break; OpenText(); e.Handled = true; return;
                     case Key.Y: surface.DoRedo(); e.Handled = true; return;
                     case Key.C: if (shift) CopyAll(); else Copy_Click(null, null); e.Handled = true; return;
                     case Key.W: if (shift) CloseAll(); else Close(); e.Handled = true; return;
@@ -447,6 +448,27 @@ namespace Chalkak
             if (ImageUtil.CopyToClipboard(bmp))
                 Toast.Show(region.HasValue ? "선택 영역을 복사했어요" : "이미지를 복사했어요", bmp.PixelWidth + " × " + bmp.PixelHeight + " px");
             else Toast.Show("복사하지 못했어요", "다른 프로그램이 클립보드를 사용 중이에요.");
+        }
+
+        // ================================================================ 글자 복사
+        TextWindow textWindow;
+
+        void Text_Click(object sender, RoutedEventArgs e) { OpenText(); }
+
+        internal void OpenText()
+        {
+            FinishText(true);
+            var region = surface.Marquee;
+            if (region.HasValue && (region.Value.Width < 4 || region.Value.Height < 4)) region = null;      // 실수로 클릭만 한 선택은 무시
+            var bmp = surface.Render(region);
+            if (textWindow == null)
+            {
+                textWindow = new TextWindow(this);
+                textWindow.Closed += (s, e) => textWindow = null;
+                textWindow.Show();
+            }
+            else textWindow.Activate();
+            textWindow.Read(bmp, region.HasValue);
         }
 
         void Folder_Click(object sender, RoutedEventArgs e) { ExplorerUtil.Reveal(srcPath); }
